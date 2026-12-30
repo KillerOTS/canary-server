@@ -104,7 +104,7 @@ function Threat.canChangeLevel(player)
 	if not tile or not tile:hasFlag(TILESTATE_PROTECTIONZONE) then
 		return false, "You can only change your Threat level in a protection zone."
 	end
-	if player:getCondition(CONDITION_INFIGHT, CONDITIONID_DEFAULT) then
+	if player:isPzLocked() then
 		return false, "You cannot change your Threat level while in combat."
 	end
 	local cooldown = player:getExhaustion("threat-change")

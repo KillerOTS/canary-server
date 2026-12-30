@@ -2824,6 +2824,12 @@ void Player::onChangeZone(ZoneType_t zone) {
 			onAttackedCreatureDisappear(false);
 		}
 
+		// KillerOTS: a protection zone ends the battle state, as in Tibia. A PZ-locked
+		// player cannot enter a protection zone, so only the plain in-fight timer is left here.
+		if (!isPzLocked() && hasCondition(CONDITION_INFIGHT)) {
+			removeCondition(CONDITION_INFIGHT);
+		}
+
 		if (!g_configManager().getBoolean(TOGGLE_MOUNT_IN_PZ) && !group->access && isMounted()) {
 			dismount();
 			g_game().internalCreatureChangeOutfit(getPlayer(), defaultOutfit);
