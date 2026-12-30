@@ -3663,6 +3663,12 @@ void Player::addExperience(const std::shared_ptr<Creature> &target, uint64_t exp
 		exp += (exp * (1.75 * getHazardSystemPoints() * g_configManager().getFloat(HAZARD_EXP_BONUS_MULTIPLIER))) / 100.;
 	}
 
+	// Threat system experience (stacks with Hazard)
+	const uint8_t threatLevel = monster ? getEffectiveThreatLevel() : 0;
+	if (threatLevel > 0) {
+		exp = static_cast<uint64_t>(std::llround(static_cast<double>(exp) * getThreatMultiplier(threatLevel)));
+	}
+
 	const bool handleAnimusMastery = monster && animusMastery().has(monster->getMonsterType()->name);
 	float animusMasteryMultiplier = 0;
 
@@ -3684,6 +3690,10 @@ void Player::addExperience(const std::shared_ptr<Creature> &target, uint64_t exp
 
 		if (handleAnimusMastery) {
 			expString = fmt::format("{} (animus mastery bonus {:.1f}%)", expString, (animusMasteryMultiplier - 1) * 100);
+		}
+
+		if (threatLevel > 0) {
+			expString = fmt::format("{} (Threat {})", expString, threatLevel);
 		}
 
 		TextMessage message(MESSAGE_EXPERIENCE, "You gained " + expString + (handleHazardExperience ? " (Hazard)" : ""));
@@ -5662,6 +5672,78 @@ uint16_t Player::getHazardSystemPoints() const {
 		return 0;
 	}
 	return static_cast<uint16_t>(std::max<int32_t>(0, std::min<int32_t>(0xFFFF, points)));
+}
+
+// Threat system
+namespace {
+	// Index = Threat level. HP, damage and experience use the same curve.
+	constexpr std::array<double, Player::THREAT_MAX_LEVEL + 1> threatMultipliers {
+		1.00, 1.10, 1.20, 1.35, 1.50, 1.75, 2.00, 2.40, 2.90, 3.50, 4.25
+	};
+	// Loot grows slower (about the square root of the multiplier above).
+	constexpr std::array<double, Player::THREAT_MAX_LEVEL + 1> threatLootMultipliers {
+		1.00, 1.05, 1.10, 1.16, 1.22, 1.32, 1.41, 1.55, 1.70, 1.87, 2.06
+	};
+
+	int32_t scaleThreatDamageComponent(int32_t value, double factor) {
+		// Combat damage is positive here; a scaled hit never drops below 1 point.
+		if (value <= 0) {
+			return value;
+		}
+		const double scaled = std::round(static_cast<double>(value) * factor);
+		const double bounded = std::clamp(scaled, 1.0, static_cast<double>(std::numeric_limits<int32_t>::max()));
+		return static_cast<int32_t>(bounded);
+	}
+}
+
+double Player::getThreatMultiplier(uint8_t level) {
+	return threatMultipliers[std::min<uint8_t>(level, THREAT_MAX_LEVEL)];
+}
+
+double Player::getThreatLootMultiplier(uint8_t level) {
+	return threatLootMultipliers[std::min<uint8_t>(level, THREAT_MAX_LEVEL)];
+}
+
+uint8_t Player::getThreatLevel() const {
+	const int32_t level = getStorageValue(STORAGEVALUE_THREAT_LEVEL);
+	return static_cast<uint8_t>(std::clamp<int32_t>(level, 0, THREAT_MAX_LEVEL));
+}
+
+void Player::setThreatLevel(uint8_t level) {
+	addStorageValue(STORAGEVALUE_THREAT_LEVEL, std::min<uint8_t>(level, THREAT_MAX_LEVEL));
+}
+
+uint8_t Player::getEffectiveThreatLevel() const {
+	uint8_t level = getThreatLevel();
+	if (!m_party) {
+		return level;
+	}
+
+	for (const auto &partyMember : m_party->getMembers()) {
+		if (partyMember) {
+			level = std::max(level, partyMember->getThreatLevel());
+		}
+	}
+	if (const auto &leader = m_party->getLeader()) {
+		level = std::max(level, leader->getThreatLevel());
+	}
+	return level;
+}
+
+void Player::applyThreatToDamage(CombatDamage &damage, bool isPlayerAttacker) const {
+	if (damage.primary.type == COMBAT_HEALING) {
+		return;
+	}
+
+	const uint8_t level = getEffectiveThreatLevel();
+	if (level == 0) {
+		return;
+	}
+
+	const double multiplier = getThreatMultiplier(level);
+	const double factor = isPlayerAttacker ? 1.0 / multiplier : multiplier;
+	damage.primary.value = scaleThreatDamageComponent(damage.primary.value, factor);
+	damage.secondary.value = scaleThreatDamageComponent(damage.secondary.value, factor);
 }
 
 // Concoction system

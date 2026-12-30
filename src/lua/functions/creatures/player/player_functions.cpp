@@ -452,6 +452,10 @@ void PlayerFunctions::init(lua_State* L) {
 	Lua::registerMethod(L, "Player", "setHazardSystemPoints", PlayerFunctions::luaPlayerAddHazardSystemPoints);
 	Lua::registerMethod(L, "Player", "getHazardSystemPoints", PlayerFunctions::luaPlayerGetHazardSystemPoints);
 
+	Lua::registerMethod(L, "Player", "getThreatLevel", PlayerFunctions::luaPlayerGetThreatLevel);
+	Lua::registerMethod(L, "Player", "setThreatLevel", PlayerFunctions::luaPlayerSetThreatLevel);
+	Lua::registerMethod(L, "Player", "getEffectiveThreatLevel", PlayerFunctions::luaPlayerGetEffectiveThreatLevel);
+
 	Lua::registerMethod(L, "Player", "setLoyaltyBonus", PlayerFunctions::luaPlayerSetLoyaltyBonus);
 	Lua::registerMethod(L, "Player", "getLoyaltyBonus", PlayerFunctions::luaPlayerGetLoyaltyBonus);
 	Lua::registerMethod(L, "Player", "getLoyaltyPoints", PlayerFunctions::luaPlayerGetLoyaltyPoints);
@@ -4640,6 +4644,66 @@ int PlayerFunctions::luaPlayerGetHazardSystemPoints(lua_State* L) {
 	}
 
 	lua_pushnumber(L, player->getHazardSystemPoints());
+	return 1;
+}
+
+// Threat system
+/***
+ * @function Player:getThreatLevel
+ * @return integer|boolean
+ */
+int PlayerFunctions::luaPlayerGetThreatLevel(lua_State* L) {
+	// player:getThreatLevel()
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::pushBoolean(L, false);
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		return 1;
+	}
+
+	lua_pushnumber(L, player->getThreatLevel());
+	return 1;
+}
+
+/***
+ * @function Player:setThreatLevel
+ * @param level integer
+ * @return boolean
+ */
+int PlayerFunctions::luaPlayerSetThreatLevel(lua_State* L) {
+	// player:setThreatLevel(level)
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::pushBoolean(L, false);
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		return 1;
+	}
+
+	const auto level = Lua::getNumber<int32_t>(L, 2, 0);
+	if (level < 0 || level > Player::THREAT_MAX_LEVEL) {
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	player->setThreatLevel(static_cast<uint8_t>(level));
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+/***
+ * @function Player:getEffectiveThreatLevel
+ * @return integer|boolean
+ */
+int PlayerFunctions::luaPlayerGetEffectiveThreatLevel(lua_State* L) {
+	// player:getEffectiveThreatLevel()
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::pushBoolean(L, false);
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		return 1;
+	}
+
+	lua_pushnumber(L, player->getEffectiveThreatLevel());
 	return 1;
 }
 

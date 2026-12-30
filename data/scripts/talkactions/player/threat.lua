@@ -5,7 +5,12 @@ function threat.onSay(player, words, param)
 	if param == "" then
 		local current = Threat.getCurrentLevel(player)
 		local unlocked = Threat.getUnlockedLevel(player)
-		player:sendTextMessage(MESSAGE_LOOK, string.format("Your Threat level: %s. Highest unlocked: %d. Use !threat <level> in a protection zone to change it.", Threat.describe(current), unlocked))
+		local message = string.format("Your Threat level: %s. Highest unlocked: %d.", Threat.describe(current), unlocked)
+		local effective = Threat.getEffectiveLevel(player)
+		if effective ~= current then
+			message = message .. string.format(" Your party plays at %s, the highest Threat in the party.", Threat.describe(effective))
+		end
+		player:sendTextMessage(MESSAGE_LOOK, message .. " Use !threat <level> in a protection zone to change it.")
 		return true
 	end
 

@@ -1,27 +1,13 @@
 -- Threat: a world difficulty level each player chooses for themselves.
 -- Threat changes only monster HP, damage, experience and loot; see docs/systems/threat.md.
+-- The chosen level and the multipliers live in C++ (Player::getThreatLevel, Player::getThreatMultiplier),
+-- because combat reads them on every hit.
 
 Threat = {
 	MIN_LEVEL = 0,
 	MAX_LEVEL = 10,
 	CHANGE_COOLDOWN_SECONDS = 60,
 	KV_SCOPE = "threat",
-
-	-- One multiplier per level, shared by HP, damage, experience and loot for now.
-	-- Split into separate tables here if balancing needs different curves.
-	multipliers = {
-		[0] = 1.00,
-		[1] = 1.10,
-		[2] = 1.20,
-		[3] = 1.35,
-		[4] = 1.50,
-		[5] = 1.75,
-		[6] = 2.00,
-		[7] = 2.40,
-		[8] = 2.90,
-		[9] = 3.50,
-		[10] = 4.25,
-	},
 }
 
 local function clampLevel(level)
@@ -35,11 +21,21 @@ function Threat.isValidLevel(level)
 end
 
 function Threat.getMultiplier(level)
-	return Threat.multipliers[clampLevel(level)] or 1.0
+	return Game.getThreatMultiplier(clampLevel(level))
 end
 
+function Threat.getLootMultiplier(level)
+	return Game.getThreatLootMultiplier(clampLevel(level))
+end
+
+-- Level the player chose.
 function Threat.getCurrentLevel(player)
-	return clampLevel(player:kv():scoped(Threat.KV_SCOPE):get("current") or 0)
+	return player:getThreatLevel() or 0
+end
+
+-- Level in effect: the highest chosen level in the player's party.
+function Threat.getEffectiveLevel(player)
+	return player:getEffectiveThreatLevel() or 0
 end
 
 function Threat.getUnlockedLevel(player)
@@ -47,7 +43,7 @@ function Threat.getUnlockedLevel(player)
 end
 
 function Threat.setCurrentLevel(player, level)
-	player:kv():scoped(Threat.KV_SCOPE):set("current", clampLevel(level))
+	player:setThreatLevel(clampLevel(level))
 end
 
 -- Sets the highest unlocked level; lowers the current level if it is now above it.
@@ -57,6 +53,14 @@ function Threat.setUnlockedLevel(player, level)
 	if Threat.getCurrentLevel(player) > level then
 		Threat.setCurrentLevel(player, level)
 	end
+end
+
+-- Extra loot rolls (fractional) for the player's Threat level in effect.
+function Threat.getExtraLootRolls(player)
+	if not player then
+		return 0
+	end
+	return Threat.getLootMultiplier(Threat.getEffectiveLevel(player)) - 1
 end
 
 function Threat.describe(level)
@@ -98,5 +102,10 @@ function Threat.changeLevel(player, level)
 	end
 	Threat.setCurrentLevel(player, level)
 	player:setExhaustion("threat-change", Threat.CHANGE_COOLDOWN_SECONDS)
-	return true, string.format("Your Threat level is now %s.", Threat.describe(level))
+	local message = string.format("Your Threat level is now %s.", Threat.describe(level))
+	local effective = Threat.getEffectiveLevel(player)
+	if effective ~= level then
+		message = message .. string.format(" Your party plays at %s, the highest Threat in the party.", Threat.describe(effective))
+	end
+	return true, message
 end

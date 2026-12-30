@@ -45,6 +45,8 @@ void GameFunctions::init(lua_State* L) {
 	Lua::registerMethod(L, "Game", "getBestiaryList", GameFunctions::luaGameGetBestiaryList);
 
 	Lua::registerMethod(L, "Game", "getPlayers", GameFunctions::luaGameGetPlayers);
+	Lua::registerMethod(L, "Game", "getThreatMultiplier", GameFunctions::luaGameGetThreatMultiplier);
+	Lua::registerMethod(L, "Game", "getThreatLootMultiplier", GameFunctions::luaGameGetThreatLootMultiplier);
 	Lua::registerMethod(L, "Game", "loadMap", GameFunctions::luaGameLoadMap);
 	Lua::registerMethod(L, "Game", "loadMapChunk", GameFunctions::luaGameloadMapChunk);
 
@@ -292,6 +294,30 @@ int GameFunctions::luaGameGetPlayers(lua_State* L) {
 		Lua::setMetatable(L, -1, "Player");
 		lua_rawseti(L, -2, ++index);
 	}
+	return 1;
+}
+
+/***
+ * @function Game.getThreatMultiplier
+ * @param level integer
+ * @return number
+ */
+int GameFunctions::luaGameGetThreatMultiplier(lua_State* L) {
+	// Game.getThreatMultiplier(level)
+	const auto level = std::clamp<int32_t>(Lua::getNumber<int32_t>(L, 1, 0), 0, Player::THREAT_MAX_LEVEL);
+	lua_pushnumber(L, Player::getThreatMultiplier(static_cast<uint8_t>(level)));
+	return 1;
+}
+
+/***
+ * @function Game.getThreatLootMultiplier
+ * @param level integer
+ * @return number
+ */
+int GameFunctions::luaGameGetThreatLootMultiplier(lua_State* L) {
+	// Game.getThreatLootMultiplier(level)
+	const auto level = std::clamp<int32_t>(Lua::getNumber<int32_t>(L, 1, 0), 0, Player::THREAT_MAX_LEVEL);
+	lua_pushnumber(L, Player::getThreatLootMultiplier(static_cast<uint8_t>(level)));
 	return 1;
 }
 

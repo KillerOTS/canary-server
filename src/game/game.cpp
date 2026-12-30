@@ -8260,6 +8260,29 @@ void Game::handleHazardSystemAttack(CombatDamage &damage, const std::shared_ptr<
 	}
 }
 
+// Threat combat helper: player-vs-monster damage only, summons count for their player master.
+void Game::applyThreatSystemDamage(CombatDamage &damage, const std::shared_ptr<Player> &attackerPlayer, const std::shared_ptr<Monster> &attackerMonster, const std::shared_ptr<Player> &targetPlayer, const std::shared_ptr<Monster> &targetMonster) {
+	const auto playerMasterOf = [](const std::shared_ptr<Monster> &monster) -> std::shared_ptr<Player> {
+		if (!monster) {
+			return nullptr;
+		}
+		const auto &master = monster->getMaster();
+		return master ? master->getPlayer() : nullptr;
+	};
+
+	if (targetPlayer && attackerMonster && !playerMasterOf(attackerMonster)) {
+		targetPlayer->applyThreatToDamage(damage, false);
+		return;
+	}
+
+	if (targetMonster && !playerMasterOf(targetMonster)) {
+		const auto &threatPlayer = attackerPlayer ? attackerPlayer : playerMasterOf(attackerMonster);
+		if (threatPlayer) {
+			threatPlayer->applyThreatToDamage(damage, true);
+		}
+	}
+}
+
 void Game::notifySpectators(const CreatureVector &spectators, const Position &targetPos, const std::shared_ptr<Player> &attackerPlayer, const std::shared_ptr<Monster> &targetMonster) {
 	if (!spectators.empty()) {
 		for (const auto &spectator : spectators) {
@@ -8603,6 +8626,8 @@ bool Game::combatChangeHealth(const std::shared_ptr<Creature> &attacker, const s
 		if (healthChange == 0) {
 			return true;
 		}
+
+		applyThreatSystemDamage(damage, attackerPlayer, attackerMonster, targetPlayer, targetMonster);
 
 		auto spectators = Spectators().find<Player>(targetPos, true);
 

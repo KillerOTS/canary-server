@@ -33,6 +33,9 @@ static constexpr int32_t STORAGEVALUE_BESTIARYKILLCOUNT = 61305000; // Can get u
 // Hazard system storage
 static constexpr int32_t STORAGEVALUE_HAZARDCOUNT = 112550;
 
+// Threat system storage (chosen Threat level, see docs/systems/threat.md)
+static constexpr int32_t STORAGEVALUE_THREAT_LEVEL = 112560;
+
 // Wheel of destiny
 static constexpr int32_t STORAGEVALUE_GIFT_OF_LIFE_COOLDOWN_WOD = 43200;
 static constexpr int32_t STORAGEVALUE_WAY_OF_THE_MONK_SHRINES_COUNT = 49102;

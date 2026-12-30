@@ -1468,6 +1468,23 @@ public:
 	// Points get:
 	uint16_t getHazardSystemPoints() const;
 
+	/*******************************************************************************
+	 * Threat system (see docs/systems/threat.md)
+	 ******************************************************************************/
+	static constexpr uint8_t THREAT_MAX_LEVEL = 10;
+	// Multiplier for monster HP, monster damage and experience at a Threat level.
+	static double getThreatMultiplier(uint8_t level);
+	// Loot multiplier at a Threat level; grows slower than getThreatMultiplier.
+	static double getThreatLootMultiplier(uint8_t level);
+	// Level the player chose.
+	uint8_t getThreatLevel() const;
+	void setThreatLevel(uint8_t level);
+	// Level in effect: the highest chosen level among the player and their party.
+	uint8_t getEffectiveThreatLevel() const;
+	// Scales damage between this player and a monster. Damage the player deals is divided
+	// by the multiplier (monster HP x M); damage the player receives is multiplied by it.
+	void applyThreatToDamage(CombatDamage &damage, bool isPlayerAttacker) const;
+
 	/*******************************************************************************/
 
 	// Concoction system

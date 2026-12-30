@@ -95,6 +95,8 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 						rolls = rolls + configManager.getNumber(configKeys.BOOSTED_BOSS_LOOT_BONUS) / 100
 					end
 				end
+				-- Threat system: extra rolls for the player's Threat level in effect
+				rolls = rolls + Threat.getExtraLootRolls(player)
 				-- decide if we get an extra roll
 				if math.random(0, 100) < (rolls % 1) * 100 then
 					rolls = math.ceil(rolls)

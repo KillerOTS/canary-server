@@ -360,6 +360,10 @@ class PlayerFunctions {
 	static int luaPlayerAddHazardSystemPoints(lua_State* L);
 	static int luaPlayerGetHazardSystemPoints(lua_State* L);
 
+	static int luaPlayerGetThreatLevel(lua_State* L);
+	static int luaPlayerSetThreatLevel(lua_State* L);
+	static int luaPlayerGetEffectiveThreatLevel(lua_State* L);
+
 	// Loyalty system
 	static int luaPlayerSetLoyaltyBonus(lua_State* L);
 	static int luaPlayerGetLoyaltyBonus(lua_State* L);

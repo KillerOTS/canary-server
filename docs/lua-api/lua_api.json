@@ -1684,6 +1684,22 @@
         "source": "src/lua/functions/core/game/game_functions.cpp"
       },
       {
+        "name": "getThreatLootMultiplier",
+        "params": [
+          "level: integer"
+        ],
+        "return": "number",
+        "source": "src/lua/functions/core/game/game_functions.cpp"
+      },
+      {
+        "name": "getThreatMultiplier",
+        "params": [
+          "level: integer"
+        ],
+        "return": "number",
+        "source": "src/lua/functions/core/game/game_functions.cpp"
+      },
+      {
         "name": "getTowns",
         "params": [
           "...: any"
@@ -6257,6 +6273,12 @@
         "source": "src/lua/functions/creatures/player/player_functions.cpp"
       },
       {
+        "name": "getEffectiveThreatLevel",
+        "params": [],
+        "return": "integer|boolean",
+        "source": "src/lua/functions/creatures/player/player_functions.cpp"
+      },
+      {
         "name": "getExperience",
         "params": [],
         "return": "number|nil",
@@ -6723,6 +6745,12 @@
         "name": "getTaskHuntingPoints",
         "params": [],
         "return": "boolean|number",
+        "source": "src/lua/functions/creatures/player/player_functions.cpp"
+      },
+      {
+        "name": "getThreatLevel",
+        "params": [],
+        "return": "integer|boolean",
         "source": "src/lua/functions/creatures/player/player_functions.cpp"
       },
       {
@@ -7798,6 +7826,14 @@
           "value: number"
         ],
         "return": "boolean|nil",
+        "source": "src/lua/functions/creatures/player/player_functions.cpp"
+      },
+      {
+        "name": "setThreatLevel",
+        "params": [
+          "level: integer"
+        ],
+        "return": "boolean",
         "source": "src/lua/functions/creatures/player/player_functions.cpp"
       },
       {

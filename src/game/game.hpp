@@ -510,6 +510,7 @@ public:
 
 	// Hazard combat helpers
 	void handleHazardSystemAttack(CombatDamage &damage, const std::shared_ptr<Player> &player, const std::shared_ptr<Monster> &monster, bool isPlayerAttacker);
+	static void applyThreatSystemDamage(CombatDamage &damage, const std::shared_ptr<Player> &attackerPlayer, const std::shared_ptr<Monster> &attackerMonster, const std::shared_ptr<Player> &targetPlayer, const std::shared_ptr<Monster> &targetMonster);
 	void notifySpectators(const CreatureVector &spectators, const Position &targetPos, const std::shared_ptr<Player> &attackerPlayer, const std::shared_ptr<Monster> &targetMonster);
 
 	// Custom PvP System combat helpers

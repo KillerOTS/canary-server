@@ -925,6 +925,14 @@ function Game.getSpectators(position, multifloor, onlyPlayer, minRangeX, maxRang
 ---@return table
 function Game.getTalkActions(...) end
 
+---@param level integer
+---@return number
+function Game.getThreatLootMultiplier(level) end
+
+---@param level integer
+---@return number
+function Game.getThreatMultiplier(level) end
+
 ---@param ... any
 ---@return Town[]
 function Game.getTowns(...) end
@@ -3332,6 +3340,9 @@ function Player:getDepotLocker(depotId) end
 ---@return number|nil
 function Player:getEffectiveSkillLevel(skillType) end
 
+---@return integer|boolean
+function Player:getEffectiveThreatLevel() end
+
 ---@return number|nil
 function Player:getExperience() end
 
@@ -3570,6 +3581,9 @@ function Player:getStoreInbox() end
 
 ---@return boolean|number
 function Player:getTaskHuntingPoints() end
+
+---@return integer|boolean
+function Player:getThreatLevel() end
 
 ---@return number|nil
 function Player:getTibiaCoins() end
@@ -4129,6 +4143,10 @@ function Player:setStaminaXpBoost(value) end
 ---@param value number
 ---@return boolean|nil
 function Player:setStorageValue(key, value) end
+
+---@param level integer
+---@return boolean
+function Player:setThreatLevel(level) end
 
 ---@param town Town
 ---@return boolean|nil

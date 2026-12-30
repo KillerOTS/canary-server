@@ -1108,6 +1108,16 @@ C++ Lua binding handlers and registration lines can override inferred signatures
 - Returns: `table`
 - Source: `src/lua/functions/core/game/game_functions.cpp`
 
+#### `Game.getThreatLootMultiplier(level: integer)`
+
+- Returns: `number`
+- Source: `src/lua/functions/core/game/game_functions.cpp`
+
+#### `Game.getThreatMultiplier(level: integer)`
+
+- Returns: `number`
+- Source: `src/lua/functions/core/game/game_functions.cpp`
+
 #### `Game.getTowns(...: any)`
 
 - Returns: `Town[]`
@@ -4188,6 +4198,11 @@ C++ Lua binding handlers and registration lines can override inferred signatures
 - Returns: `number|nil`
 - Source: `src/lua/functions/creatures/player/player_functions.cpp`
 
+#### `Player:getEffectiveThreatLevel()`
+
+- Returns: `integer|boolean`
+- Source: `src/lua/functions/creatures/player/player_functions.cpp`
+
 #### `Player:getExperience()`
 
 - Returns: `number|nil`
@@ -4546,6 +4561,11 @@ C++ Lua binding handlers and registration lines can override inferred signatures
 #### `Player:getTaskHuntingPoints()`
 
 - Returns: `boolean|number`
+- Source: `src/lua/functions/creatures/player/player_functions.cpp`
+
+#### `Player:getThreatLevel()`
+
+- Returns: `integer|boolean`
 - Source: `src/lua/functions/creatures/player/player_functions.cpp`
 
 #### `Player:getTibiaCoins()`
@@ -5231,6 +5251,11 @@ C++ Lua binding handlers and registration lines can override inferred signatures
 #### `Player:setStorageValue(key: number, value: number)`
 
 - Returns: `boolean|nil`
+- Source: `src/lua/functions/creatures/player/player_functions.cpp`
+
+#### `Player:setThreatLevel(level: integer)`
+
+- Returns: `boolean`
 - Source: `src/lua/functions/creatures/player/player_functions.cpp`
 
 #### `Player:setTown(town: Town)`
