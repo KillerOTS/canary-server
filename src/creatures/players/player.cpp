@@ -11488,6 +11488,7 @@ void Player::forgeFuseItems(ForgeAction_t actionType, uint16_t firstItemId, uint
 	history.convergence = convergence;
 	registerForgeHistoryDescription(history);
 
+	unpackForgeResultChest(exaltationContainer);
 	sendForgeResult(actionType, firstItemId, tier, secondItemId, tier + 1, success, bonus, coreCount, convergence);
 }
 
@@ -11655,7 +11656,37 @@ void Player::forgeTransferItemTier(ForgeAction_t actionType, uint16_t donorItemI
 	history.convergence = convergence;
 	registerForgeHistoryDescription(history);
 
+	unpackForgeResultChest(exaltationContainer);
 	sendForgeResult(actionType, donorItemId, tier, receiveItemId, convergence ? tier : tier - 1, true, 0, 0, convergence);
+}
+
+bool Player::wantsForgeResultInBackpack() {
+	const auto value = kv()->scoped("forge")->get("result-to-backpack");
+	return value && value->getNumber() != 0;
+}
+
+void Player::unpackForgeResultChest(const std::shared_ptr<Container> &exaltationContainer) {
+	// KillerOTS: players may ask for forge results straight in the backpack instead of an
+	// exaltation chest. The chest is only unpacked when every item fits; otherwise it stays.
+	if (!exaltationContainer || !wantsForgeResultInBackpack()) {
+		return;
+	}
+
+	const auto &backpack = getBackpack();
+	if (!backpack || backpack->getFreeSlots() < exaltationContainer->size()) {
+		return;
+	}
+
+	const std::vector<std::shared_ptr<Item>> items(exaltationContainer->getItemList().begin(), exaltationContainer->getItemList().end());
+	for (const auto &item : items) {
+		if (g_game().internalMoveItem(exaltationContainer, backpack, INDEX_WHEREEVER, item, item->getItemCount(), nullptr) != RETURNVALUE_NOERROR) {
+			return;
+		}
+	}
+
+	if (exaltationContainer->empty()) {
+		g_game().internalRemoveItem(exaltationContainer);
+	}
 }
 
 void Player::forgeResourceConversion(ForgeAction_t actionType) {

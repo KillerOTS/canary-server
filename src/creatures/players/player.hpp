@@ -1458,6 +1458,8 @@ public:
 	// Forge system
 	void forgeFuseItems(ForgeAction_t actionType, uint16_t firstItemid, uint8_t tier, uint16_t secondItemId, bool success, bool reduceTierLoss, bool convergence, uint8_t bonus, uint8_t coreCount);
 	void forgeTransferItemTier(ForgeAction_t actionType, uint16_t donorItemId, uint8_t tier, uint16_t receiveItemId, bool convergence);
+	bool wantsForgeResultInBackpack();
+	void unpackForgeResultChest(const std::shared_ptr<Container> &exaltationContainer);
 	void forgeResourceConversion(ForgeAction_t actionType);
 	void forgeHistory(uint16_t page, uint8_t entriesPerPage) const;
 
