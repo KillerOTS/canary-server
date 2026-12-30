@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<houses>
+	<house name="Piston Row 1" houseid="5001" entryx="30834" entryy="31651" entryz="7" rent="0" townid="40" size="49" clientid="65001" beds="2" />
+	<house name="Piston Row 2" houseid="5002" entryx="30843" entryy="31654" entryz="7" rent="0" townid="40" size="64" clientid="65002" beds="2" />
+	<house name="Gearwheel Cottage" houseid="5003" entryx="30836" entryy="31664" entryz="7" rent="0" townid="40" size="80" clientid="65003" beds="2" />
+	<house name="Copperpipe Lodge" houseid="5004" entryx="30848" entryy="31665" entryz="7" rent="0" townid="40" size="64" clientid="65004" beds="2" />
+	<house name="Steamwhistle Nook" houseid="5005" entryx="30823" entryy="31666" entryz="7" rent="0" townid="40" size="72" clientid="65005" beds="2" />
+	<house name="Clockmaker Residence" houseid="5006" entryx="30870" entryy="31662" entryz="7" rent="0" townid="40" size="49" clientid="65006" beds="2" />
+</houses>
