@@ -55,6 +55,13 @@ npcConfig.shop = {
 	{ itemName = "health potion", clientId = 266, buy = 75 },
 	{ itemName = "strong health potion", clientId = 236, buy = 150 },
 	{ itemName = "ultimate health potion", clientId = 7643, buy = 500 },
+	{ itemName = "supreme health potion", clientId = 23375, buy = 650 },
+	{ itemName = "mana potion", clientId = 268, buy = 56 },
+	{ itemName = "strong mana potion", clientId = 237, buy = 108 },
+	{ itemName = "great mana potion", clientId = 238, buy = 158 },
+	{ itemName = "ultimate mana potion", clientId = 23373, buy = 488 },
+	{ itemName = "great spirit potion", clientId = 7642, buy = 254 },
+	{ itemName = "ultimate spirit potion", clientId = 23374, buy = 488 },
 }
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)
