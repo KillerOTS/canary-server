@@ -98,7 +98,7 @@ function createMonster.onSay(player, words, param)
 end
 
 createMonster:separator(" ")
-createMonster:groupType("god")
+createMonster:groupType("gamemaster")
 createMonster:register()
 
 local setMonsterName = TalkAction("/setmonstername")
