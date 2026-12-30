@@ -98,19 +98,21 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.checkout_ref }}
 
-      # mise-action extracts its archive with `unzip`, which newer Windows runner
-      # images no longer put on PATH. Expose only Git's unzip through a shim: adding
-      # Git's whole usr/bin would shadow MSVC tools such as link.exe.
-      - name: Expose unzip for mise
+      # mise-action calls unzip ARCHIVE -d DIR. Git for Windows no longer
+      # always includes unzip, and exposing usr/bin can shadow MSVC link.exe.
+      - name: Provide unzip for mise
         if: matrix.type == 'CMake'
         shell: pwsh
         run: |
           if (Get-Command unzip -ErrorAction SilentlyContinue) { exit 0 }
-          $unzip = Join-Path $env:ProgramFiles 'Git\usr\bin\unzip.exe'
-          if (-not (Test-Path $unzip)) { throw "unzip not found at $unzip" }
           $shimDir = Join-Path $env:RUNNER_TEMP 'unzip-shim'
           New-Item -ItemType Directory -Force -Path $shimDir | Out-Null
-          Set-Content -Path (Join-Path $shimDir 'unzip.cmd') -Value "@`"$unzip`" %*" -Encoding ascii
+          @'
+          @echo off
+          if not "%~2"=="-d" exit /b 2
+          if not exist "%~3" mkdir "%~3" || exit /b 1
+          "%SystemRoot%\System32\tar.exe" -xf "%~1" -C "%~3"
+          '@ | Set-Content -Path (Join-Path $shimDir 'unzip.cmd') -Encoding ascii
           $shimDir | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
       - name: Set up pinned build tools
@@ -257,6 +259,12 @@ jobs:
           WORLD_TOOL_PATH: ${{ github.workspace }}/build/windows-release/bin/world-tool.exe
         run: python -m unittest tools.world_migrate.tests.test_world_tool.NativeWorldToolTests -v
 
+      - name: Include the Dear ImGui license (CMake)
+        # A release can build an older tag, from before the server window.
+        if: matrix.type == 'CMake' && hashFiles('src/gui/CMakeLists.txt') != ''
+        shell: pwsh
+        run: Copy-Item -LiteralPath build/windows-release/vcpkg_installed/x64-windows-static-release/share/imgui/copyright -Destination build/windows-release/bin/LICENSE-imgui.txt -ErrorAction Stop
+
       - name: Upload artifacts (CMake)
         if: matrix.type == 'CMake'
         uses: actions/upload-artifact@v7
@@ -296,6 +304,12 @@ jobs:
               exit 1
             }
           }
+
+      - name: Include the Dear ImGui license (Solution)
+        # A release can build an older tag, from before the server window.
+        if: matrix.type == 'Solution' && hashFiles('src/gui/CMakeLists.txt') != ''
+        shell: pwsh
+        run: Copy-Item -LiteralPath vcproj/vcpkg_installed/x64-windows/share/imgui/copyright -Destination artifacts/LICENSE-imgui.txt -ErrorAction Stop
 
       - name: Upload artifacts
         if: matrix.type == 'Solution'

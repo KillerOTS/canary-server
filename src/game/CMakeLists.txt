@@ -2,9 +2,17 @@ target_sources(
     ${CORE_TARGET_NAME}
     PRIVATE functions/game_reload.cpp
             game.cpp
+            cyclopedia_storage.cpp
+            cyclopedia_storage.hpp
+            cyclopedia_donations.cpp
+            cyclopedia_donations.hpp
             bank/bank.cpp
             movement/position.cpp
             movement/teleport.cpp
+            raids/raid_markers.cpp
+            raids/raid_reader.cpp
+            raids/raid_step.cpp
+            raids/raids.cpp
             scheduling/events_scheduler.cpp
             scheduling/dispatcher.cpp
             scheduling/dispatcher_budget.cpp

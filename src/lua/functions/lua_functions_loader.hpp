@@ -144,6 +144,12 @@ struct LuaUserdataTraits<Mount> {
 	static constexpr std::string_view name = "Mount";
 };
 
+// Only to push a player. The class registers its own finalizer, because scripts also receive a player through its base types.
+template <>
+struct LuaUserdataTraits<Player> {
+	static constexpr std::string_view name = "Player";
+};
+
 template <>
 struct LuaUserdataTraits<Shop> {
 	static constexpr std::string_view name = "Shop";
@@ -184,6 +190,7 @@ struct LuaUserdataTraits<Zone> {
 class Lua {
 public:
 	static void load(lua_State* L);
+	static void closeShellAccess(lua_State* L);
 
 	static std::string getErrorDesc(ErrorCode_t code);
 

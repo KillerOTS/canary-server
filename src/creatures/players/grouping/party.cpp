@@ -11,6 +11,7 @@
 
 #include "config/configmanager.hpp"
 #include "creatures/creature.hpp"
+#include "creatures/interactions/chat/chat.hpp"
 #include "creatures/players/player.hpp"
 #include "creatures/players/vocations/vocation.hpp"
 #include "creatures/players/components/wheel/player_wheel.hpp"
@@ -18,6 +19,11 @@
 #include "game/movement/position.hpp"
 #include "lua/callbacks/events_callbacks.hpp"
 #include "lua/creature/events.hpp"
+
+uint32_t Party::nextNumber() {
+	static uint32_t lastNumber = 0;
+	return ++lastNumber;
+}
 
 std::shared_ptr<Party> Party::create(const std::shared_ptr<Player> &leader) {
 	auto party = std::make_shared<Party>();
@@ -104,11 +110,19 @@ void Party::disband() {
 
 	const auto &currentLeader = getLeader();
 
+	// The players can be the last owners of the party, and they release it below.
+	const auto self = getParty();
+	g_chat().deletePartyChannel(m_number);
+
 	m_leader.reset();
 	m_mantraHolder.reset();
 
 	if (currentLeader) {
+		const int32_t previousMantraBuff = currentLeader->getBuff(BUFF_MANTRA);
 		currentLeader->resetBuff(BUFF_MANTRA);
+		if (previousMantraBuff != currentLeader->getBuff(BUFF_MANTRA)) {
+			currentLeader->sendSkills();
+		}
 		currentLeader->setParty(nullptr);
 		currentLeader->sendClosePrivate(CHANNEL_PARTY);
 		g_game().updatePlayerShield(currentLeader);
@@ -135,7 +149,11 @@ void Party::disband() {
 			continue;
 		}
 
+		const int32_t previousMantraBuff = member->getBuff(BUFF_MANTRA);
 		member->resetBuff(BUFF_MANTRA);
+		if (previousMantraBuff != member->getBuff(BUFF_MANTRA)) {
+			member->sendSkills();
+		}
 		member->setParty(nullptr);
 		member->sendClosePrivate(CHANNEL_PARTY);
 		member->sendTextMessage(MESSAGE_PARTY_MANAGEMENT, "Your party has been disbanded.");
@@ -189,6 +207,9 @@ bool Party::leaveParty(const std::shared_ptr<Player> &player, bool forceRemove /
 		return false;
 	}
 
+	// The player can be the last owner of the party, and releases it below.
+	const auto self = getParty();
+
 	bool missingLeader = false;
 	if (leader == player) {
 		if (!memberList.empty()) {
@@ -219,8 +240,9 @@ bool Party::leaveParty(const std::shared_ptr<Player> &player, bool forceRemove /
 		return false;
 	}
 
-	player->setParty(nullptr);
+	// The channel is found through the party of the player, so it is closed first.
 	player->sendClosePrivate(CHANNEL_PARTY);
+	player->setParty(nullptr);
 	g_game().updatePlayerShield(player);
 	g_game().updatePlayerHelpers(player);
 
@@ -278,12 +300,11 @@ bool Party::passPartyLeadership(const std::shared_ptr<Player> &player) {
 	const auto &oldLeader = leader;
 	m_leader = player;
 
+	memberList.insert(memberList.begin(), oldLeader);
 	if (oldLeader == m_mantraHolder.lock()) {
 		m_mantraHolder.reset();
 		updateMantraHolder();
 	}
-
-	memberList.insert(memberList.begin(), oldLeader);
 
 	updateSharedExperience();
 	updateTrackerAnalyzer();
@@ -307,9 +328,9 @@ bool Party::passPartyLeadership(const std::shared_ptr<Player> &player) {
 
 void Party::applyGuidingPresence(const std::vector<std::shared_ptr<Player>> &members) {
 	const auto &mantraHolder = m_mantraHolder.lock();
-	const int32_t sharedMantra = mantraHolder ? mantraHolder->getMantra() / 2 : 0;
+	const int32_t sharedMantra = mantraHolder ? std::max(mantraHolder->getMantra(), 0) : 0;
 	for (const auto &member : members) {
-		if (mantraHolder == member) {
+		if (!member) {
 			continue;
 		}
 
@@ -317,8 +338,8 @@ void Party::applyGuidingPresence(const std::vector<std::shared_ptr<Player>> &mem
 
 		member->resetBuff(BUFF_MANTRA);
 
-		if (sharedMantra > 0) {
-			member->setBuff(BUFF_MANTRA, 100 + sharedMantra);
+		if (mantraHolder != member && sharedMantra > 0) {
+			member->setBuff(BUFF_MANTRA, sharedMantra);
 		}
 
 		const int32_t current = member->getBuff(BUFF_MANTRA);

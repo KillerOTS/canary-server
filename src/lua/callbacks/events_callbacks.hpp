@@ -11,6 +11,7 @@
 
 #include "lua/callbacks/callbacks_definitions.hpp"
 #include "lua/callbacks/event_callback.hpp"
+#include "lua/callbacks/event_signatures.hpp"
 #include "items/items_definitions.hpp"
 
 class EventCallback;
@@ -92,7 +93,12 @@ public:
 		}
 
 		for (const auto &entry : it->second) {
-			if (entry.callback && entry.callback->canExecute()) {
+			if (!entry.callback || !entry.callback->canExecute()) {
+				continue;
+			}
+			if constexpr (EventCallback::kNumberReferences<Args...> > 0) {
+				entry.callback->executeForNumbers(args...);
+			} else {
 				(void)entry.callback->execute(std::forward<Args>(args)...);
 			}
 		}
@@ -107,12 +113,34 @@ public:
 
 		for (const auto &entry : it->second) {
 			if (entry.callback && entry.callback->canExecute()) {
-				if (!entry.callback->execute(std::forward<Args>(args)...)) {
-					return RETURNVALUE_NOTPOSSIBLE;
+				if (const auto reason = entry.callback->executeForReason(std::forward<Args>(args)...); reason != RETURNVALUE_NOERROR) {
+					return reason;
 				}
 			}
 		}
 		return RETURNVALUE_NOERROR;
+	}
+
+	// Typed forms of the three templates above, for events declared in event_signatures.hpp: Lua callbacks
+	// first, through the templates above, then the C++ subscribers (FEATURE_EXTENSIONS only).
+	template <EventCallback_t E, typename... Args>
+	void executeCallback(Args &&... args) {
+		static_assert(EventArgumentsMatch<E, Args...>, "call-site arguments do not match EventSignature<E> (event_signatures.hpp)");
+		executeCallback(E, args...);
+		NativeSubscribers<E>::notify(args...);
+	}
+
+	template <EventCallback_t E, typename... Args>
+	[[nodiscard]] bool checkCallback(Args &&... args) {
+		static_assert(EventArgumentsMatch<E, Args...>, "call-site arguments do not match EventSignature<E> (event_signatures.hpp)");
+		return checkCallback(E, args...) && NativeSubscribers<E>::allow(args...);
+	}
+
+	template <EventCallback_t E, typename... Args>
+	ReturnValue dispatchReturnValue(Args &&... args) {
+		static_assert(EventArgumentsMatch<E, Args...>, "call-site arguments do not match EventSignature<E> (event_signatures.hpp)");
+		const auto result = dispatchReturnValue(E, args...);
+		return result == RETURNVALUE_NOERROR && !NativeSubscribers<E>::allow(args...) ? RETURNVALUE_NOTPOSSIBLE : result;
 	}
 
 private:
