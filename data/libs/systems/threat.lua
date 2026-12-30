@@ -6,7 +6,7 @@
 Threat = {
 	MIN_LEVEL = 0,
 	MAX_LEVEL = 10,
-	CHANGE_COOLDOWN_SECONDS = 60,
+	CHANGE_COOLDOWN_SECONDS = 10,
 	KV_SCOPE = "threat",
 	-- OTClient extended opcode for the Threat button (modules/game_threat in the client).
 	OPCODE = 110,

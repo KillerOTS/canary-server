@@ -52,7 +52,7 @@ The tables live in `src/creatures/players/player.cpp` (`threatMultipliers`, `thr
 
 - The chosen level is player storage `STORAGEVALUE_THREAT_LEVEL` (112560), read by combat on every hit.
 - The highest unlocked level is player KV `threat.unlocked`. Both default to 0.
-- Players change Threat only in a protection zone, out of combat, with a 60-second cooldown.
+- Players change Threat only in a protection zone, out of combat, with a 10-second cooldown.
 
 ## Commands
 
