@@ -33,9 +33,13 @@ Repos live side by side in `D:\KillerOTS`: `server`, `client` (OTClient Redempti
 - Read `mysqlUser`, `mysqlPass`, `mysqlDatabase` from `config.lua`, write them to a temporary `--defaults-extra-file` in the scratchpad, run `C:\Program Files\MariaDB*\bin\mysql.exe --defaults-extra-file=<cnf> <db> -e "..."`, then delete the cnf.
 - Only edit characters that are offline (check `players_online`; a stale row may remain after a stopped server).
 
+## Before opening the server to players
+
+- Set `maxPlayersOnlinePerAccount` back to `1` in `config.lua` (raised to 4 for the owner's testing on 2026-12-30).
+
 ## Notable local settings
 
-- `worldType = "retro-pvp"`, `toggleLearnSpells = false`, `maxPlayersOnlinePerAccount = 1`, `forgeMaxDust = 4600`.
+- `worldType = "retro-pvp"`, `toggleLearnSpells = false`, `maxPlayersOnlinePerAccount = 4` (testing only), `forgeMaxDust = 4600`.
 - Forge fusion: `forgeBaseSuccessRate = 65`, `forgeBonusSuccessRate = 20`, `forgeTierLossBase = 50`, `forgeTierLossReduction = 15` (tier-loss chance without / with a core). The 15.32 protocol does not send these, so the client hard-codes the same numbers in `modules/game_forge/game_forge.lua` — change both together.
 - Wheel points can be redistributed anywhere in a protection zone (`player_wheel.cpp getOptions`).
 
