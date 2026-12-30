@@ -146,7 +146,9 @@ public:
 			map->housefile = mapName;
 			map->housefile += "-house.xml";
 		}
-		return map->housesCustomMaps[customMapIndex].loadHousesXML(map->housefile);
+		// House tiles of custom maps are registered in map->houses (IOMap::parseTileArea),
+		// so their house XML must be loaded into the same registry.
+		return map->houses.loadHousesXML(map->housefile);
 	}
 
 private:
