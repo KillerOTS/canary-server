@@ -2137,13 +2137,10 @@ uint8_t PlayerWheel::getOptions(uint32_t ownerId) const {
 		return 0;
 	}
 
-	// Check if is in the temple range (we assume the temple is within the range of 10 sqms)
+	// KillerOTS: points can be freely redistributed anywhere inside a protection
+	// zone (depot, temple, houses), not only near a temple.
 	if (m_player.getZoneType() == ZONE_PROTECTION) {
-		for (const auto &[townid, town] : g_game().map.towns.getTowns()) {
-			if (Position::areInRange<1, 10>(town->getTemplePosition(), m_player.getPosition())) {
-				return 1;
-			}
-		}
+		return 1;
 	}
 
 	return 2;
