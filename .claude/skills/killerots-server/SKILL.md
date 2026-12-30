@@ -25,7 +25,7 @@ Repos live side by side in `D:\KillerOTS`: `server`, `client` (OTClient Redempti
 
 - Server: `Set-Location D:\KillerOTS\server; .\canary.exe *> D:\KillerOTS\_local\canary-run.log` as a background task. Ready when the log shows the server online.
 - Login server (HTTP, port 8088): `Set-Location D:\KillerOTS\login-server; .\login-server.exe *> D:\KillerOTS\_local\login-server-run.log`.
-- Restart = stop only the task you started (by its id), then start the same command again.
+- Restart = stop the server gracefully, then start the same command again. Never just kill the task: the KV store (Threat unlocks, forge options, other `player:kv()` data) is only written on the hourly global save or a clean shutdown, so a kill silently loses it. Use `powershell -NoProfile -File D:\KillerOTS\_local\stop-server.ps1` (sends Ctrl+C, waits for the save), and only if that fails stop the task by its id.
 - Ports: login 7271, game 7272; legacy client profiles 11.00 on 7273, 8.60 on 7274.
 
 ## Database
