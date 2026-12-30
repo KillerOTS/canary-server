@@ -89674,4 +89674,9 @@ Granted by TibiaGoals.com"/>
 		<attribute key="type" value="carpet"/>
 		<attribute key="wrapableto" value="23398"/>
 	</item>
+	<item id="60000" article="an" name="obsidian coin">
+		<attribute key="primarytype" value="valuables"/>
+		<attribute key="description" value="It is worth 100 crystal coins."/>
+		<attribute key="weight" value="10"/>
+	</item>
 </items>

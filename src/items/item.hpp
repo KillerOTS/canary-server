@@ -481,6 +481,8 @@ public:
 	}
 
 	uint32_t getWorth() const;
+	// Gold value of one unit of a currency item, or 0 when the item is not a coin.
+	static uint32_t getCoinUnitWorth(uint16_t itemId);
 	uint32_t getForgeSlivers() const;
 	uint32_t getForgeCores() const;
 	LightInfo getLightInfo() const;

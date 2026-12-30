@@ -405,16 +405,72 @@ function Npc:parseBank(message, npc, creature, npcHandler)
 			npcHandler:say("Well, can I help you with something else?", npc, creature)
 		end
 		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "change obsidian") then
+		npcHandler:say("How many obsidian coins would you like to change into crystal?", npc, creature)
+		npcHandler:setTopic(playerId, 25)
 	elseif MsgContains(message, "change crystal") then
-		npcHandler:say("How many crystal coins would you like to change into platinum?", npc, creature)
-		npcHandler:setTopic(playerId, 21)
+		npcHandler:say("Would you like to change your crystal coins into {platinum} or {obsidian}?", npc, creature)
+		npcHandler:setTopic(playerId, 23)
+	elseif npcHandler:getTopic(playerId) == 23 then
+		if MsgContains(message, "platinum") then
+			npcHandler:say("How many crystal coins would you like to change into platinum?", npc, creature)
+			npcHandler:setTopic(playerId, 21)
+		elseif MsgContains(message, "obsidian") then
+			npcHandler:say("How many obsidian coins would you like to get?", npc, creature)
+			npcHandler:setTopic(playerId, 24)
+		else
+			npcHandler:say("Well, can I help you with something else?", npc, creature)
+			npcHandler:setTopic(playerId, 0)
+		end
+	elseif npcHandler:getTopic(playerId) == 24 then
+		if getMoneyCount(message) < 1 then
+			npcHandler:say("Sorry, you do not have enough crystal coins.", npc, creature)
+			npcHandler:setTopic(playerId, 0)
+		else
+			count[playerId] = getMoneyCount(message)
+			npcHandler:say(string.format("So you would like me to change %d of your crystal coins into %d obsidian coins for you?", count[playerId] * 100, count[playerId]), npc, creature)
+			npcHandler:setTopic(playerId, 26)
+		end
+	elseif npcHandler:getTopic(playerId) == 25 then
+		if getMoneyCount(message) < 1 then
+			npcHandler:say("Sorry, you do not have enough obsidian coins.", npc, creature)
+			npcHandler:setTopic(playerId, 0)
+		else
+			count[playerId] = getMoneyCount(message)
+			npcHandler:say(string.format("So you would like me to change %d of your obsidian coins into %d crystal coins for you?", count[playerId], count[playerId] * 100), npc, creature)
+			npcHandler:setTopic(playerId, 27)
+		end
+	elseif npcHandler:getTopic(playerId) == 26 then
+		if MsgContains(message, "yes") then
+			if player:removeItem(ITEM_CRYSTAL_COIN, count[playerId] * 100) then
+				player:addItem(ITEM_OBSIDIAN_COIN, count[playerId])
+				npcHandler:say("Here you are.", npc, creature)
+			else
+				npcHandler:say("Sorry, you do not have enough crystal coins.", npc, creature)
+			end
+		else
+			npcHandler:say("Well, can I help you with something else?", npc, creature)
+		end
+		npcHandler:setTopic(playerId, 0)
+	elseif npcHandler:getTopic(playerId) == 27 then
+		if MsgContains(message, "yes") then
+			if player:removeItem(ITEM_OBSIDIAN_COIN, count[playerId]) then
+				player:addItem(ITEM_CRYSTAL_COIN, count[playerId] * 100)
+				npcHandler:say("Here you are.", npc, creature)
+			else
+				npcHandler:say("Sorry, you do not have enough obsidian coins.", npc, creature)
+			end
+		else
+			npcHandler:say("Well, can I help you with something else?", npc, creature)
+		end
+		npcHandler:setTopic(playerId, 0)
 	elseif npcHandler:getTopic(playerId) == 21 then
 		if getMoneyCount(message) < 1 then
 			npcHandler:say("Sorry, you do not have enough crystal coins.", npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		else
 			count[playerId] = getMoneyCount(message)
-			npcHandler:say(string.format("So you would like me to change %d of your crystal coins into %d platinum coins for you?", count[playerId] * 100, count[playerId]), npc, creature)
+			npcHandler:say(string.format("So you would like me to change %d of your crystal coins into %d platinum coins for you?", count[playerId], count[playerId] * 100), npc, creature)
 			npcHandler:setTopic(playerId, 22)
 		end
 	elseif npcHandler:getTopic(playerId) == 22 then

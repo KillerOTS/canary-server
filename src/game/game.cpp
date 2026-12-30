@@ -2611,7 +2611,7 @@ ReturnValue Game::checkMoveItemToCylinder(const std::shared_ptr<Player> &player,
 
 			bool allowAnything = g_configManager().getBoolean(TOGGLE_GOLD_POUCH_ALLOW_ANYTHING);
 
-			if (!allowAnything && item->getID() != ITEM_GOLD_COIN && item->getID() != ITEM_PLATINUM_COIN && item->getID() != ITEM_CRYSTAL_COIN) {
+			if (!allowAnything && Item::getCoinUnitWorth(item->getID()) == 0) {
 				return RETURNVALUE_ITEMCANNOTBEMOVEDPOUCH;
 			}
 
@@ -3688,6 +3688,13 @@ std::pair<uint64_t, ReturnValue> Game::addMoney(const std::shared_ptr<Cylinder> 
 	ReturnValue returnValue = RETURNVALUE_NOERROR;
 	uint64_t totalAdded = 0;
 
+	uint64_t obsidianCoins = money / 1000000;
+	money -= obsidianCoins * 1000000;
+	returnValue = addCoins(*this, cylinder, ITEM_OBSIDIAN_COIN, obsidianCoins, 1000000, flags, totalAdded);
+	if (returnValue != RETURNVALUE_NOERROR) {
+		return std::make_pair(totalAdded, returnValue);
+	}
+
 	uint64_t crystalCoins = money / 10000;
 	money -= crystalCoins * 10000;
 	returnValue = addCoins(*this, cylinder, ITEM_CRYSTAL_COIN, crystalCoins, 10000, flags, totalAdded);
@@ -4165,15 +4172,8 @@ ReturnValue Game::internalCollectManagedItems(const std::shared_ptr<Player> &pla
 
 	// Send money to the bank
 	if (g_configManager().getBoolean(AUTOBANK)) {
-		if (item->getID() == ITEM_GOLD_COIN || item->getID() == ITEM_PLATINUM_COIN || item->getID() == ITEM_CRYSTAL_COIN) {
-			uint64_t money = 0;
-			if (item->getID() == ITEM_PLATINUM_COIN) {
-				money = item->getItemCount() * 100;
-			} else if (item->getID() == ITEM_CRYSTAL_COIN) {
-				money = item->getItemCount() * 10000;
-			} else {
-				money = item->getItemCount();
-			}
+		if (const uint32_t unitWorth = Item::getCoinUnitWorth(item->getID()); unitWorth != 0) {
+			const uint64_t money = static_cast<uint64_t>(item->getItemCount()) * unitWorth;
 			auto parent = item->getParent();
 			if (parent) {
 				parent->removeThing(item, item->getItemCount());
@@ -4362,6 +4362,12 @@ uint64_t Game::getItemMarketPrice(const std::map<uint16_t, uint64_t> &itemMap, b
 			continue;
 		}
 
+		if (itemId == ITEM_OBSIDIAN_COIN) {
+			itemValue = 1000000 * static_cast<uint64_t>(count);
+			total += itemValue;
+			continue;
+		}
+
 		const auto marketIt = itemsPriceMap.find(itemId);
 		if (marketIt != itemsPriceMap.end()) {
 			const auto &tierMap = marketIt->second;
@@ -4395,6 +4401,9 @@ uint64_t Game::getItemMarketAveragePrice(uint16_t itemId, uint8_t tier) const {
 	}
 	if (itemId == ITEM_CRYSTAL_COIN) {
 		return 10000;
+	}
+	if (itemId == ITEM_OBSIDIAN_COIN) {
+		return 1000000;
 	}
 
 	const auto &market = IOMarket::getInstance();

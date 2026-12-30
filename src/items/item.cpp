@@ -3503,20 +3503,23 @@ bool Item::canDecay() {
 	return true;
 }
 
-uint32_t Item::getWorth() const {
-	switch (id) {
+uint32_t Item::getCoinUnitWorth(uint16_t itemId) {
+	switch (itemId) {
 		case ITEM_GOLD_COIN:
-			return count;
-
+			return 1;
 		case ITEM_PLATINUM_COIN:
-			return count * 100;
-
+			return 100;
 		case ITEM_CRYSTAL_COIN:
-			return count * 10000;
-
+			return 10000;
+		case ITEM_OBSIDIAN_COIN:
+			return 1000000;
 		default:
 			return 0;
 	}
+}
+
+uint32_t Item::getWorth() const {
+	return count * getCoinUnitWorth(id);
 }
 
 uint32_t Item::getForgeSlivers() const {
