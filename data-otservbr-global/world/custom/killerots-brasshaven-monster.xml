@@ -1,324 +1,324 @@
 <?xml version="1.0"?>
 <monsters>
 	<monster centerx="30884" centery="31633" centerz="7" radius="3">
-		<monster name="Damaged Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30886" centery="31622" centerz="7" radius="3">
-		<monster name="Damaged Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30885" centery="31611" centerz="7" radius="3">
-		<monster name="Iron Servant" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30884" centery="31616" centerz="7" radius="3">
-		<monster name="Iron Servant" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30885" centery="31626" centerz="7" radius="3">
-		<monster name="Damaged Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30888" centery="31616" centerz="7" radius="3">
-		<monster name="Damaged Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30882" centery="31621" centerz="7" radius="3">
-		<monster name="Damaged Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30888" centery="31607" centerz="7" radius="3">
-		<monster name="Damaged Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30888" centery="31630" centerz="7" radius="3">
-		<monster name="Damaged Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30883" centery="31642" centerz="7" radius="3">
-		<monster name="Golden Servant" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30883" centery="31648" centerz="7" radius="3">
-		<monster name="Golden Servant" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30881" centery="31656" centerz="7" radius="3">
-		<monster name="Damaged Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30886" centery="31660" centerz="7" radius="3">
-		<monster name="Iron Servant" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30888" centery="31651" centerz="7" radius="3">
-		<monster name="Golden Servant" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30885" centery="31638" centerz="7" radius="3">
-		<monster name="Golden Servant" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30884" centery="31652" centerz="7" radius="3">
-		<monster name="Golden Servant" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30882" centery="31660" centerz="7" radius="3">
-		<monster name="Golden Servant" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30887" centery="31645" centerz="7" radius="3">
-		<monster name="Damaged Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Cogcrawler" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30925" centery="31643" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30921" centery="31653" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30905" centery="31658" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30922" centery="31660" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30909" centery="31650" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30905" centery="31664" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30914" centery="31653" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30899" centery="31662" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30928" centery="31652" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30924" centery="31665" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30904" centery="31646" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30920" centery="31648" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30909" centery="31644" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30928" centery="31660" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30910" centery="31660" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30938" centery="31642" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30919" centery="31639" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30935" centery="31659" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30903" centery="31652" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30897" centery="31654" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30932" centery="31643" centerz="7" radius="3">
-		<monster name="Rustheap Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30915" centery="31658" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30923" centery="31632" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30928" centery="31640" centerz="7" radius="3">
-		<monster name="Worker Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Rust Hound" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30938" centery="31633" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30936" centery="31641" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30921" centery="31638" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30901" centery="31628" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30901" centery="31610" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30905" centery="31621" centerz="7" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Boiler Brute" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30910" centery="31621" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30907" centery="31627" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30901" centery="31622" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30901" centery="31614" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30915" centery="31609" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30916" centery="31623" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30919" centery="31616" centerz="7" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Boiler Brute" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30915" centery="31619" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30915" centery="31614" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30920" centery="31612" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30920" centery="31622" centerz="7" radius="3">
-		<monster name="Metal Gargoyle" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Galvanic Sentinel" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30926" centery="31615" centerz="7" radius="3">
-		<monster name="Walker" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Boiler Brute" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30931" centery="31625" centerz="7" radius="3">
-		<monster name="Walker" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Boiler Brute" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30927" centery="31624" centerz="7" radius="3">
-		<monster name="Walker" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Boiler Brute" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30930" centery="31613" centerz="7" radius="3">
-		<monster name="Walker" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Boiler Brute" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30922" centery="31626" centerz="7" radius="3">
-		<monster name="Walker" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Boiler Brute" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30927" centery="31620" centerz="7" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Boiler Brute" x="0" y="0" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="30900" centery="31613" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30905" centery="31618" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30902" centery="31610" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30909" centery="31615" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30919" centery="31615" centerz="8" radius="3">
-		<monster name="Walker" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30915" centery="31610" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30913" centery="31617" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30919" centery="31610" centerz="8" radius="3">
-		<monster name="Walker" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30927" centery="31623" centerz="8" radius="3">
-		<monster name="Walker" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30931" centery="31621" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30924" centery="31620" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30929" centery="31617" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30907" centery="31629" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30905" centery="31625" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30904" centery="31630" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30901" centery="31629" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30920" centery="31631" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30914" centery="31631" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30919" centery="31625" centerz="8" radius="3">
-		<monster name="Walker" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30916" centery="31626" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30928" centery="31634" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30928" centery="31637" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30933" centery="31630" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30930" centery="31628" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30909" centery="31644" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30900" centery="31640" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30908" centery="31640" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30902" centery="31643" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30921" centery="31642" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30915" centery="31640" centerz="8" radius="3">
-		<monster name="Walker" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30918" centery="31639" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30914" centery="31644" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30931" centery="31643" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30926" centery="31649" centerz="8" radius="3">
-		<monster name="Walker" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30929" centery="31646" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30931" centery="31652" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30903" centery="31655" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30920" centery="31658" centerz="8" radius="3">
-		<monster name="Walker" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30913" centery="31660" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30916" centery="31651" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30907" centery="31658" centerz="8" radius="3">
-		<monster name="Glooth Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Boiler Brute" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 	<monster centerx="30909" centery="31651" centerz="8" radius="3">
-		<monster name="War Golem" x="0" y="0" z="8" spawntime="100" />
+		<monster name="Forge Colossus" x="0" y="0" z="8" spawntime="100" />
 	</monster>
 </monsters>
