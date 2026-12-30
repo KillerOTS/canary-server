@@ -2,7 +2,7 @@ local mType = Game.createMonsterType("Cogcrawler")
 local monster = {}
 
 monster.description = "a cogcrawler"
-monster.experience = 230
+monster.experience = 20800
 monster.outfit = {
 	lookType = 3001,
 	lookHead = 0,
@@ -13,11 +13,11 @@ monster.outfit = {
 	lookMount = 0,
 }
 
-monster.health = 380
-monster.maxHealth = 380
-monster.race = "venom"
+monster.health = 27500
+monster.maxHealth = 27500
+monster.race = "energy"
 monster.corpse = 60001
-monster.speed = 110
+monster.speed = 210
 monster.manaCost = 0
 
 monster.changeTarget = {
@@ -66,39 +66,43 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ id = 3031, chance = 75000, maxCount = 90 }, -- gold coin
-	{ id = 953, chance = 3000, maxCount = 3 }, -- nail
-	{ id = 8775, chance = 3000 }, -- gear wheel
-	{ id = 5880, chance = 500 }, -- iron ore
-	{ id = 266, chance = 4900 }, -- health potion
-	{ id = 268, chance = 4900 }, -- mana potion
-	{ id = 3091, chance = 300 }, -- sword ring
+	{ id = 3043, chance = 11500, maxCount = 1 }, -- crystal coin
+	{ id = 21755, chance = 14000, maxCount = 2 }, -- bronze gear wheel
+	{ id = 21170, chance = 12000, maxCount = 1 }, -- gearwheel chain
+	{ id = 9057, chance = 12500, maxCount = 3 }, -- small topaz
+	{ id = 3028, chance = 9000, maxCount = 3 }, -- small diamond
+	{ id = 3037, chance = 7500, maxCount = 1 }, -- yellow gem
+	{ id = 23373, chance = 9500, maxCount = 3 }, -- ultimate mana potion
+	{ id = 21165, chance = 8000, maxCount = 1 }, -- rubber cap
+	{ id = 3051, chance = 6500, maxCount = 1 }, -- energy ring
+	{ id = 21179, chance = 4000, maxCount = 1 }, -- glooth blade
 }
 
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -70 },
-	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_PHYSICALDAMAGE, minDamage = 0, maxDamage = -55, range = 5, shootEffect = CONST_ANI_SMALLSTONE, target = false },
-	{ name = "combat", interval = 2000, chance = 12, type = COMBAT_ENERGYDAMAGE, minDamage = -30, maxDamage = -70, radius = 2, effect = CONST_ME_ENERGYHIT, target = false },
+	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -950 },
+	{ name = "combat", interval = 2000, chance = 18, type = COMBAT_PHYSICALDAMAGE, minDamage = -900, maxDamage = -1250, range = 6, shootEffect = CONST_ANI_LARGEROCK, effect = CONST_ME_GROUNDSHAKER, target = true },
+	{ name = "combat", interval = 2000, chance = 18, type = COMBAT_ENERGYDAMAGE, minDamage = -1100, maxDamage = -1450, radius = 4, effect = CONST_ME_ENERGYHIT, target = false },
+	{ name = "extended energy chain", interval = 2000, chance = 14, minDamage = -800, maxDamage = -1150, target = true },
+	{ name = "speed", interval = 2000, chance = 12, speedChange = 300, effect = CONST_ME_MAGIC_RED, target = false, duration = 3000 },
 }
 
 monster.defenses = {
-	defense = 25,
-	armor = 20,
-	mitigation = 0.6,
-	{ name = "speed", interval = 2000, chance = 12, speedChange = 180, effect = CONST_ME_MAGIC_RED, target = false, duration = 3000 },
+	defense = 110,
+	armor = 110,
+	mitigation = 2.9,
 }
 
 monster.elements = {
 	{ type = COMBAT_PHYSICALDAMAGE, percent = 5 },
-	{ type = COMBAT_ENERGYDAMAGE, percent = -10 },
-	{ type = COMBAT_EARTHDAMAGE, percent = 50 },
-	{ type = COMBAT_FIREDAMAGE, percent = 5 },
+	{ type = COMBAT_ENERGYDAMAGE, percent = -15 },
+	{ type = COMBAT_EARTHDAMAGE, percent = 40 },
+	{ type = COMBAT_FIREDAMAGE, percent = 10 },
 	{ type = COMBAT_LIFEDRAIN, percent = 0 },
 	{ type = COMBAT_MANADRAIN, percent = 0 },
 	{ type = COMBAT_DROWNDAMAGE, percent = 0 },
 	{ type = COMBAT_ICEDAMAGE, percent = 5 },
-	{ type = COMBAT_HOLYDAMAGE, percent = 30 },
-	{ type = COMBAT_DEATHDAMAGE, percent = 0 },
+	{ type = COMBAT_HOLYDAMAGE, percent = 25 },
+	{ type = COMBAT_DEATHDAMAGE, percent = 10 },
 }
 
 monster.immunities = {

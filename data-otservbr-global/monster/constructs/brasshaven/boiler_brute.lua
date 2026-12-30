@@ -2,7 +2,7 @@ local mType = Game.createMonsterType("Boiler Brute")
 local monster = {}
 
 monster.description = "a boiler brute"
-monster.experience = 1840
+monster.experience = 23300
 monster.outfit = {
 	lookType = 3003,
 	lookHead = 0,
@@ -13,11 +13,11 @@ monster.outfit = {
 	lookMount = 0,
 }
 
-monster.health = 2850
-monster.maxHealth = 2850
-monster.race = "venom"
+monster.health = 34500
+monster.maxHealth = 34500
+monster.race = "energy"
 monster.corpse = 60003
-monster.speed = 120
+monster.speed = 200
 monster.manaCost = 0
 
 monster.changeTarget = {
@@ -67,46 +67,44 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
-	{ id = 3035, chance = 40000, maxCount = 3 }, -- platinum coin
-	{ id = 21167, chance = 1500 }, -- heat core
-	{ id = 21103, chance = 2800 }, -- glooth injection tube
-	{ id = 21755, chance = 1470 }, -- bronze gear wheel
-	{ id = 21170, chance = 1700 }, -- gearwheel chain
-	{ id = 7643, chance = 4000 }, -- ultimate health potion
-	{ id = 238, chance = 7000 }, -- great mana potion
-	{ id = 9057, chance = 6000, maxCount = 3 }, -- small topaz
-	{ id = 3032, chance = 3000, maxCount = 3 }, -- small emerald
-	{ id = 3037, chance = 700 }, -- yellow gem
-	{ id = 21169, chance = 900 }, -- metal spats
-	{ id = 3554, chance = 300 }, -- steel boots
+	{ id = 3043, chance = 13000, maxCount = 1 }, -- crystal coin
+	{ id = 21167, chance = 13500, maxCount = 1 }, -- heat core
+	{ id = 21103, chance = 12000, maxCount = 2 }, -- glooth injection tube
+	{ id = 3032, chance = 12500, maxCount = 3 }, -- small emerald
+	{ id = 3038, chance = 7000, maxCount = 1 }, -- green gem
+	{ id = 9058, chance = 6000, maxCount = 1 }, -- gold ingot
+	{ id = 23373, chance = 10000, maxCount = 3 }, -- ultimate mana potion
+	{ id = 21169, chance = 8000, maxCount = 1 }, -- metal spats
+	{ id = 21178, chance = 5000, maxCount = 1 }, -- glooth club
+	{ id = 3554, chance = 1800, maxCount = 1 }, -- steel boots
 }
 
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, skill = 72, attack = 55 },
-	{ name = "combat", interval = 2000, chance = 16, type = COMBAT_FIREDAMAGE, minDamage = -125, maxDamage = -245, length = 5, spread = 3, effect = CONST_ME_HITBYFIRE, target = false },
-	{ name = "combat", interval = 2000, chance = 13, type = COMBAT_FIREDAMAGE, minDamage = -100, maxDamage = -190, radius = 3, effect = CONST_ME_SMOKE, target = false },
+	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -1050 },
+	{ name = "combat", interval = 2000, chance = 20, type = COMBAT_FIREDAMAGE, minDamage = -1300, maxDamage = -1600, length = 8, spread = 3, effect = CONST_ME_HITBYFIRE, target = false },
+	{ name = "combat", interval = 2000, chance = 20, type = COMBAT_FIREDAMAGE, minDamage = -1150, maxDamage = -1450, radius = 5, effect = CONST_ME_SMOKE, target = false },
+	{ name = "extended fire chain", interval = 2000, chance = 12, minDamage = -800, maxDamage = -1200, target = true },
 	{ name = "walker skill reducer", interval = 2000, chance = 8, target = false },
 }
 
 monster.defenses = {
-	defense = 45,
-	armor = 45,
-	mitigation = 1.5,
-	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_HEALING, minDamage = 150, maxDamage = 230, effect = CONST_ME_MAGIC_BLUE, target = false },
+	defense = 115,
+	armor = 115,
+	mitigation = 3.05,
+	{ name = "combat", interval = 2000, chance = 12, type = COMBAT_HEALING, minDamage = 900, maxDamage = 1300, effect = CONST_ME_MAGIC_BLUE, target = false },
 }
 
 monster.elements = {
 	{ type = COMBAT_PHYSICALDAMAGE, percent = 10 },
 	{ type = COMBAT_ENERGYDAMAGE, percent = -5 },
-	{ type = COMBAT_EARTHDAMAGE, percent = 60 },
+	{ type = COMBAT_EARTHDAMAGE, percent = 30 },
 	{ type = COMBAT_FIREDAMAGE, percent = 60 },
 	{ type = COMBAT_LIFEDRAIN, percent = 0 },
 	{ type = COMBAT_MANADRAIN, percent = 0 },
 	{ type = COMBAT_DROWNDAMAGE, percent = 0 },
-	{ type = COMBAT_ICEDAMAGE, percent = -10 },
+	{ type = COMBAT_ICEDAMAGE, percent = -15 },
 	{ type = COMBAT_HOLYDAMAGE, percent = 25 },
-	{ type = COMBAT_DEATHDAMAGE, percent = 20 },
+	{ type = COMBAT_DEATHDAMAGE, percent = 10 },
 }
 
 monster.immunities = {

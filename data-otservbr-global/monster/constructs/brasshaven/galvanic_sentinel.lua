@@ -2,7 +2,7 @@ local mType = Game.createMonsterType("Galvanic Sentinel")
 local monster = {}
 
 monster.description = "a galvanic sentinel"
-monster.experience = 1300
+monster.experience = 21700
 monster.outfit = {
 	lookType = 3004,
 	lookHead = 0,
@@ -13,11 +13,11 @@ monster.outfit = {
 	lookMount = 0,
 }
 
-monster.health = 2050
-monster.maxHealth = 2050
-monster.race = "venom"
+monster.health = 29500
+monster.maxHealth = 29500
+monster.race = "energy"
 monster.corpse = 60004
-monster.speed = 115
+monster.speed = 205
 monster.manaCost = 0
 
 monster.changeTarget = {
@@ -67,44 +67,43 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ id = 3031, chance = 100000, maxCount = 200 }, -- gold coin
-	{ id = 3035, chance = 43000, maxCount = 2 }, -- platinum coin
-	{ id = 236, chance = 9700, maxCount = 2 }, -- strong health potion
-	{ id = 237, chance = 9700, maxCount = 2 }, -- strong mana potion
-	{ id = 3051, chance = 2200 }, -- energy ring
-	{ id = 3052, chance = 750 }, -- life ring
-	{ id = 9057, chance = 5000, maxCount = 3 }, -- small topaz
-	{ id = 21755, chance = 1490 }, -- bronze gear wheel
-	{ id = 10310, chance = 2200 }, -- shiny stone
-	{ id = 21168, chance = 900 }, -- alloy legs
-	{ id = 8895, chance = 300 }, -- rusted armor
+	{ id = 3043, chance = 12500, maxCount = 1 }, -- crystal coin
+	{ id = 21755, chance = 13000, maxCount = 2 }, -- bronze gear wheel
+	{ id = 9057, chance = 12500, maxCount = 3 }, -- small topaz
+	{ id = 3041, chance = 7500, maxCount = 1 }, -- blue gem
+	{ id = 32769, chance = 6500, maxCount = 1 }, -- white gem
+	{ id = 23373, chance = 10000, maxCount = 3 }, -- ultimate mana potion
+	{ id = 3051, chance = 9000, maxCount = 1 }, -- energy ring
+	{ id = 21183, chance = 6000, maxCount = 1 }, -- glooth amulet
+	{ id = 21168, chance = 6000, maxCount = 1 }, -- alloy legs
+	{ id = 21158, chance = 5000, maxCount = 1 }, -- glooth spear
 }
 
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, skill = 60, attack = 45 },
-	{ name = "combat", interval = 2000, chance = 25, type = COMBAT_ENERGYDAMAGE, minDamage = -110, maxDamage = -220, range = 7, shootEffect = CONST_ANI_ENERGY, effect = CONST_ME_ENERGYHIT, target = true },
-	{ name = "energy chain", interval = 2000, chance = 12, minDamage = -100, maxDamage = -200, range = 3, target = true },
-	{ name = "combat", interval = 2000, chance = 10, type = COMBAT_ENERGYDAMAGE, minDamage = -110, maxDamage = -200, range = 7, radius = 3, shootEffect = CONST_ANI_ENERGYBALL, effect = CONST_ME_PURPLEENERGY, target = true },
-	{ name = "war golem electrify", interval = 2000, chance = 9, range = 7, target = false },
+	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -750 },
+	{ name = "combat", interval = 2000, chance = 22, type = COMBAT_ENERGYDAMAGE, minDamage = -1200, maxDamage = -1550, range = 7, shootEffect = CONST_ANI_ENERGY, effect = CONST_ME_ENERGYHIT, target = true },
+	{ name = "extended energy chain", interval = 2000, chance = 15, minDamage = -850, maxDamage = -1200, target = true },
+	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_ENERGYDAMAGE, minDamage = -1250, maxDamage = -1600, range = 7, radius = 4, shootEffect = CONST_ANI_ENERGYBALL, effect = CONST_ME_PURPLEENERGY, target = true },
+	{ name = "combat", interval = 2000, chance = 12, type = COMBAT_ENERGYDAMAGE, minDamage = -1400, maxDamage = -1700, length = 8, spread = 0, effect = CONST_ME_ELECTRICALSPARK, target = false },
 }
 
 monster.defenses = {
-	defense = 40,
-	armor = 50,
-	mitigation = 1.4,
+	defense = 108,
+	armor = 108,
+	mitigation = 2.95,
 }
 
 monster.elements = {
-	{ type = COMBAT_PHYSICALDAMAGE, percent = -5 },
-	{ type = COMBAT_ENERGYDAMAGE, percent = 80 },
-	{ type = COMBAT_EARTHDAMAGE, percent = -10 },
-	{ type = COMBAT_FIREDAMAGE, percent = 5 },
+	{ type = COMBAT_PHYSICALDAMAGE, percent = -10 },
+	{ type = COMBAT_ENERGYDAMAGE, percent = 70 },
+	{ type = COMBAT_EARTHDAMAGE, percent = -15 },
+	{ type = COMBAT_FIREDAMAGE, percent = 10 },
 	{ type = COMBAT_LIFEDRAIN, percent = 0 },
 	{ type = COMBAT_MANADRAIN, percent = 0 },
 	{ type = COMBAT_DROWNDAMAGE, percent = 0 },
-	{ type = COMBAT_ICEDAMAGE, percent = 5 },
-	{ type = COMBAT_HOLYDAMAGE, percent = 0 },
-	{ type = COMBAT_DEATHDAMAGE, percent = 30 },
+	{ type = COMBAT_ICEDAMAGE, percent = 10 },
+	{ type = COMBAT_HOLYDAMAGE, percent = 15 },
+	{ type = COMBAT_DEATHDAMAGE, percent = 20 },
 }
 
 monster.immunities = {

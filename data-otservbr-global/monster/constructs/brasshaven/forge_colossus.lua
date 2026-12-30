@@ -2,7 +2,7 @@ local mType = Game.createMonsterType("Forge Colossus")
 local monster = {}
 
 monster.description = "a forge colossus"
-monster.experience = 2350
+monster.experience = 24600
 monster.outfit = {
 	lookType = 3005,
 	lookHead = 0,
@@ -13,11 +13,11 @@ monster.outfit = {
 	lookMount = 0,
 }
 
-monster.health = 4400
-monster.maxHealth = 4400
-monster.race = "venom"
+monster.health = 38500
+monster.maxHealth = 38500
+monster.race = "energy"
 monster.corpse = 60005
-monster.speed = 140
+monster.speed = 190
 monster.manaCost = 0
 
 monster.changeTarget = {
@@ -67,49 +67,45 @@ monster.voices = {
 }
 
 monster.loot = {
-	{ id = 3031, chance = 75000, maxCount = 170 }, -- gold coin
-	{ id = 3035, chance = 50000, maxCount = 3 }, -- platinum coin
-	{ id = 953, chance = 5000, maxCount = 5 }, -- nail
-	{ id = 5880, chance = 2000 }, -- iron ore
-	{ id = 21167, chance = 1200 }, -- heat core
-	{ id = 7643, chance = 10000 }, -- ultimate health potion
-	{ id = 238, chance = 8800 }, -- great mana potion
-	{ id = 3279, chance = 4000 }, -- war hammer
-	{ id = 3410, chance = 6000 }, -- plate shield
-	{ id = 3413, chance = 5000 }, -- battle shield
-	{ id = 3097, chance = 1200 }, -- dwarven ring
-	{ id = 3093, chance = 800 }, -- club ring
-	{ id = 7439, chance = 900 }, -- berserk potion
-	{ id = 3554, chance = 600 }, -- steel boots
-	{ id = 8895, chance = 260 }, -- rusted armor
-	{ id = 7422, chance = 120 }, -- jade hammer
+	{ id = 3043, chance = 14000, maxCount = 1 }, -- crystal coin
+	{ id = 21167, chance = 12500, maxCount = 1 }, -- heat core
+	{ id = 5892, chance = 11000, maxCount = 2 }, -- huge chunk of crude iron
+	{ id = 3030, chance = 12000, maxCount = 3 }, -- small ruby
+	{ id = 3039, chance = 8500, maxCount = 1 }, -- red gem
+	{ id = 9058, chance = 7000, maxCount = 1 }, -- gold ingot
+	{ id = 7643, chance = 10000, maxCount = 3 }, -- ultimate health potion
+	{ id = 8895, chance = 8000, maxCount = 1 }, -- rusted armor
+	{ id = 7422, chance = 4500, maxCount = 1 }, -- jade hammer
+	{ id = 3554, chance = 2500, maxCount = 1 }, -- steel boots
+	{ id = 3364, chance = 900, maxCount = 1 }, -- golden legs
 }
 
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -520 },
-	{ name = "combat", interval = 2000, chance = 14, type = COMBAT_PHYSICALDAMAGE, minDamage = -150, maxDamage = -280, radius = 3, effect = CONST_ME_GROUNDSHAKER, target = false },
-	{ name = "combat", interval = 2000, chance = 15, type = COMBAT_FIREDAMAGE, minDamage = -150, maxDamage = -230, range = 7, radius = 2, shootEffect = CONST_ANI_FIRE, effect = CONST_ME_FIREAREA, target = true },
-	{ name = "war golem skill reducer", interval = 2000, chance = 10, target = false },
+	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -1350 },
+	{ name = "combat", interval = 2000, chance = 18, type = COMBAT_PHYSICALDAMAGE, minDamage = -1350, maxDamage = -1650, radius = 5, effect = CONST_ME_GROUNDSHAKER, target = false },
+	{ name = "combat", interval = 2000, chance = 18, type = COMBAT_FIREDAMAGE, minDamage = -1250, maxDamage = -1550, range = 7, radius = 3, shootEffect = CONST_ANI_FIRE, effect = CONST_ME_FIREAREA, target = true },
+	{ name = "largefirering", interval = 2800, chance = 15, minDamage = -1100, maxDamage = -1400, target = false },
+	{ name = "war golem skill reducer", interval = 2000, chance = 8, target = false },
 }
 
 monster.defenses = {
-	defense = 45,
-	armor = 48,
-	mitigation = 1.7,
-	{ name = "combat", interval = 2000, chance = 13, type = COMBAT_HEALING, minDamage = 200, maxDamage = 250, effect = CONST_ME_MAGIC_BLUE, target = false },
+	defense = 118,
+	armor = 118,
+	mitigation = 3.15,
+	{ name = "combat", interval = 2000, chance = 12, type = COMBAT_HEALING, minDamage = 1100, maxDamage = 1500, effect = CONST_ME_MAGIC_BLUE, target = false },
 }
 
 monster.elements = {
 	{ type = COMBAT_PHYSICALDAMAGE, percent = 15 },
 	{ type = COMBAT_ENERGYDAMAGE, percent = 0 },
-	{ type = COMBAT_EARTHDAMAGE, percent = 40 },
-	{ type = COMBAT_FIREDAMAGE, percent = 70 },
+	{ type = COMBAT_EARTHDAMAGE, percent = 30 },
+	{ type = COMBAT_FIREDAMAGE, percent = 65 },
 	{ type = COMBAT_LIFEDRAIN, percent = 0 },
 	{ type = COMBAT_MANADRAIN, percent = 0 },
 	{ type = COMBAT_DROWNDAMAGE, percent = 0 },
-	{ type = COMBAT_ICEDAMAGE, percent = -10 },
-	{ type = COMBAT_HOLYDAMAGE, percent = 30 },
-	{ type = COMBAT_DEATHDAMAGE, percent = 20 },
+	{ type = COMBAT_ICEDAMAGE, percent = -15 },
+	{ type = COMBAT_HOLYDAMAGE, percent = 25 },
+	{ type = COMBAT_DEATHDAMAGE, percent = 10 },
 }
 
 monster.immunities = {
