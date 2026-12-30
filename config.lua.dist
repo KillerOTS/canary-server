@@ -181,6 +181,8 @@ forgeTransferDustCost = 100
 forgeConvergenceTransferCost = 160
 forgeBaseSuccessRate = 50
 forgeBonusSuccessRate = 15
+-- Chance (%) to lose the second item's tier on a failed fusion, without and with an exalted core.
+forgeTierLossBase = 100
 forgeTierLossReduction = 50
 forgeAmountMultiplier = 3
 forgeMinSlivers = 3
