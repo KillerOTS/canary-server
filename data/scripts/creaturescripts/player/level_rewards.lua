@@ -1,5 +1,5 @@
 -- KillerOTS level rewards: given once per character when it first reaches the level.
--- Coins go to the bank; items go to the backpack, or wait for the next login when there is no room.
+-- Gold goes to the bank, Tibia Coins (not transferable) to the store balance; items go to the backpack, or wait for the next login when there is no room.
 local GREATER_GEM_BY_BASE_VOCATION = {
 	[VOCATION.BASE_ID.SORCERER] = 44610, -- greater sage gem
 	[VOCATION.BASE_ID.DRUID] = 44613, -- greater mystic gem
@@ -15,7 +15,11 @@ local REWARDS = {
 	{ level = 70, gold = 5 * 10000, text = "5 crystal coins" },
 	{ level = 100, gold = 10 * 10000, text = "10 crystal coins" },
 	{ level = 200, gold = 20 * 10000, text = "20 crystal coins" },
+	{ level = 300, tibiaCoins = 50, text = "50 Tibia Coins" },
+	{ level = 350, tibiaCoins = 100, text = "100 Tibia Coins" },
 	{ level = 450, gem = 5, text = "5 greater gems of your vocation" },
+	{ level = 600, tibiaCoins = 250, text = "250 Tibia Coins" },
+	{ level = 999, tibiaCoins = 500, text = "500 Tibia Coins" },
 }
 
 local function rewardKv(player)
@@ -47,13 +51,16 @@ local function grant(player, reward)
 	if state ~= "pending" and reward.gold then
 		player:setBankBalance(player:getBankBalance() + reward.gold)
 	end
+	if state ~= "pending" and reward.tibiaCoins then
+		player:addCoinsBalance(reward.tibiaCoins, true)
+	end
 	if not deliverItems(player, reward) then
 		kv:set(key, "pending")
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Level %d reward: %s. Make room in your backpack and log in again to receive it.", reward.level, reward.text))
 		return
 	end
 	kv:set(key, "done")
-	local where = reward.gold and "deposited in your bank account" or "added to your backpack"
+	local where = reward.gold and "deposited in your bank account" or (reward.tibiaCoins and "added to your store balance" or "added to your backpack")
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Level %d reward: %s %s.", reward.level, reward.text, where))
 end
 
