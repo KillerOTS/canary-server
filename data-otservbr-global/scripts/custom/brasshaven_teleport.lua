@@ -1,4 +1,5 @@
--- Teleport from the Thais temple to Brasshaven, plus the steam above the town's chimneys.
+-- Teleport from the Thais temple to Brasshaven, the winches of the town gate
+-- and the steam above the town's chimneys.
 -- The way back is part of the Brasshaven map (cathedral, north end).
 
 local THAIS_TELEPORT = Position(32371, 32234, 7)
@@ -23,6 +24,10 @@ local CHIMNEYS = {
 	Position(30857, 31619, 5),
 	Position(30860, 31644, 5),
 	Position(30861, 31655, 6),
+}
+local GATE = {
+	[57171] = Position(30878, 31634, 7),
+	[57172] = Position(30875, 31634, 7),
 }
 -- end positions
 
@@ -60,3 +65,23 @@ end
 
 brasshavenSteam:interval(4000)
 brasshavenSteam:register()
+
+-- The town gate works like the ones in Yalahar: the winch on one side takes you to the other side.
+local brasshavenGate = Action()
+
+function brasshavenGate.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	local destination = GATE[item.actionid]
+	if not destination then
+		return false
+	end
+
+	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+	player:teleportTo(destination)
+	destination:sendMagicEffect(CONST_ME_TELEPORT)
+	return true
+end
+
+for actionId in pairs(GATE) do
+	brasshavenGate:aid(actionId)
+end
+brasshavenGate:register()

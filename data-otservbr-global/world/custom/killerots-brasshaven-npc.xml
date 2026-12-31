@@ -15,7 +15,4 @@
 	<npc centerx="30856" centery="31635" centerz="7" radius="1">
 		<npc name="Barnaby Cogwright" x="0" y="0" z="7" spawntime="60" direction="0" />
 	</npc>
-	<npc centerx="30863" centery="31634" centerz="7" radius="1">
-		<npc name="Cornelius Deeds" x="0" y="0" z="7" spawntime="60" direction="3" />
-	</npc>
 </npcs>
