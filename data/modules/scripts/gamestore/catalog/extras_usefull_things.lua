@@ -59,7 +59,7 @@ return {
 		{
 			icons = { "Gold_Pouch.png" },
 			name = "Gold Pouch",
-			price = 900,
+			price = 500,
 			itemtype = 23721,
 			count = 1,
 			description = "<i>Carries any loot you put in it, coins and items alike, as long as your capacity allows. Set it as a loot container to have looted items go straight into it.</i>\n\n{character}\n{storeinbox}\n{once}\n{useicon} use it to open it\n{info} always placed on the first position of your Store inbox",
