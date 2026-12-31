@@ -6,11 +6,11 @@ function flask.onSay(player, words, param)
 		return true
 	end
 	if param == "on" then
-		player:kv():set("talkaction.potions.flask", true)
+		player:kv():remove("talkaction.potions.flask.keep")
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You will not receive flasks!")
 		player:getPosition():sendMagicEffect(CONST_ME_REDSMOKE)
 	elseif param == "off" then
-		player:kv():remove("talkaction.potions.flask")
+		player:kv():set("talkaction.potions.flask.keep", true)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You will receive flasks.")
 		player:getPosition():sendMagicEffect(CONST_ME_REDSMOKE)
 	end
