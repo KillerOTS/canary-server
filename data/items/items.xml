@@ -83571,13 +83571,9 @@ Granted by TibiaGoals.com"/>
 		<attribute key="armor" value="7"/>
 		<attribute key="weight" value="1200"/>
 		<attribute key="imbuementslot" value="2">
-			<attribute key="life leech" value="3"/>
-			<attribute key="elemental protection earth" value="3"/>
-			<attribute key="elemental protection fire" value="3"/>
-			<attribute key="elemental protection death" value="3"/>
-			<attribute key="elemental protection ice" value="3"/>
-			<attribute key="elemental protection energy" value="3"/>
-			<attribute key="elemental protection holy" value="3"/>
+			<attribute key="mana leech" value="3"/>
+			<attribute key="skillboost fist" value="3"/>
+			<attribute key="skillboost magic level" value="3"/>
 		</attribute>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="400"/>
@@ -83595,13 +83591,9 @@ Granted by TibiaGoals.com"/>
 		<attribute key="armor" value="6"/>
 		<attribute key="weight" value="1900"/>
 		<attribute key="imbuementslot" value="2">
-			<attribute key="life leech" value="3"/>
-			<attribute key="elemental protection earth" value="3"/>
-			<attribute key="elemental protection fire" value="3"/>
-			<attribute key="elemental protection death" value="3"/>
-			<attribute key="elemental protection ice" value="3"/>
-			<attribute key="elemental protection energy" value="3"/>
-			<attribute key="elemental protection holy" value="3"/>
+			<attribute key="mana leech" value="3"/>
+			<attribute key="skillboost fist" value="3"/>
+			<attribute key="skillboost magic level" value="3"/>
 		</attribute>
 		<attribute key="augments" value="1">
 			<attribute key="flurry of blows" value="mana leech">
@@ -83622,13 +83614,9 @@ Granted by TibiaGoals.com"/>
 		<attribute key="armor" value="5"/>
 		<attribute key="weight" value="1100"/>
 		<attribute key="imbuementslot" value="2">
-			<attribute key="life leech" value="3"/>
-			<attribute key="elemental protection earth" value="3"/>
-			<attribute key="elemental protection fire" value="3"/>
-			<attribute key="elemental protection death" value="3"/>
-			<attribute key="elemental protection ice" value="3"/>
-			<attribute key="elemental protection energy" value="3"/>
-			<attribute key="elemental protection holy" value="3"/>
+			<attribute key="mana leech" value="3"/>
+			<attribute key="skillboost fist" value="3"/>
+			<attribute key="skillboost magic level" value="3"/>
 		</attribute>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="180"/>
@@ -84306,13 +84294,9 @@ Granted by TibiaGoals.com"/>
 			</attribute>
 		</attribute>
 		<attribute key="imbuementslot" value="1">
-			<attribute key="life leech" value="3"/>
-			<attribute key="elemental protection earth" value="3"/>
-			<attribute key="elemental protection fire" value="3"/>
-			<attribute key="elemental protection death" value="3"/>
-			<attribute key="elemental protection ice" value="3"/>
-			<attribute key="elemental protection energy" value="3"/>
-			<attribute key="elemental protection holy" value="3"/>
+			<attribute key="mana leech" value="3"/>
+			<attribute key="skillboost fist" value="3"/>
+			<attribute key="skillboost magic level" value="3"/>
 		</attribute>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="70"/>

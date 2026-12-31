@@ -6,6 +6,8 @@ function imbuement.onUse(player, item, fromPosition, target, toPosition, isHotke
 	end
 
 	if not target or not target:isItem() then
+		logger.info("[ImbuementScroll] {} used scroll {} without an item target at {}", player:getName(), item:getId(), string.format("%d,%d,%d", toPosition.x, toPosition.y, toPosition.z))
+		player:sendCancelMessage("Use the scroll with an item that has a free imbuement slot.")
 		return true
 	end
 
@@ -14,7 +16,14 @@ function imbuement.onUse(player, item, fromPosition, target, toPosition, isHotke
 		return true
 	end
 
+	local scrollId = item:getId()
+	local scrollsBefore = player:getItemCount(scrollId)
 	player:applyImbuementScroll(target, item)
+	local applied = player:getItemCount(scrollId) < scrollsBefore
+	logger.info("[ImbuementScroll] {} used scroll {} on item {} at {}: {}", player:getName(), scrollId, target:getId(), string.format("%d,%d,%d", toPosition.x, toPosition.y, toPosition.z), applied and "applied" or "rejected")
+	if not applied then
+		player:sendCancelMessage("This scroll cannot be applied to this item.")
+	end
 
 	return true
 end
