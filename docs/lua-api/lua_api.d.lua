@@ -3425,9 +3425,10 @@ function Player:getHarmony() end
 
 ---@param baseMin integer
 ---@param baseMax integer
+---@param harmony? integer Harmony points to scale with instead of the current ones (e.g. those a spell was cast with)
 ---@return integer min
 ---@return integer max
-function Player:getHarmonyDamage(baseMin, baseMax) end
+function Player:getHarmonyDamage(baseMin, baseMax, harmony) end
 
 ---@return boolean|number
 function Player:getHazardSystemPoints() end

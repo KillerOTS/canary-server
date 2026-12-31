@@ -4313,7 +4313,7 @@ C++ Lua binding handlers and registration lines can override inferred signatures
 - Returns: `number`
 - Source: `src/lua/functions/creatures/player/player_functions.cpp`
 
-#### `Player:getHarmonyDamage(baseMin: integer, baseMax: integer)`
+#### `Player:getHarmonyDamage(baseMin: integer, baseMax: integer, harmony?: integer Harmony points to scale with instead of the current ones (e.g. those a spell was cast with))`
 
 - Returns: `integer min, integer max`
 - Source: `src/lua/functions/creatures/player/player_functions.cpp`

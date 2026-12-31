@@ -6425,7 +6425,8 @@
         "name": "getHarmonyDamage",
         "params": [
           "baseMin: integer",
-          "baseMax: integer"
+          "baseMax: integer",
+          "harmony?: integer Harmony points to scale with instead of the current ones (e.g. those a spell was cast with)"
         ],
         "return": "integer min, integer max",
         "source": "src/lua/functions/creatures/player/player_functions.cpp"
