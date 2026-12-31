@@ -13,8 +13,8 @@ monster.outfit = {
 	lookMount = 0,
 }
 
-monster.health = 34500
-monster.maxHealth = 34500
+monster.health = 29300
+monster.maxHealth = 29300
 monster.race = "energy"
 monster.corpse = 60003
 monster.speed = 200
