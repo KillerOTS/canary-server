@@ -23,12 +23,29 @@ local function isItsPacket(byte)
 	return false
 end
 
+-- Every word of the search must appear, as plain text, in the offer's name or description.
 local function fuzzySearchOffer(searchString)
+	local words = {}
+	for word in searchString:lower():gmatch("%S+") do
+		table.insert(words, word)
+	end
 	local results = {}
+	if #words == 0 then
+		return results
+	end
 	for i, category in ipairs(GameStore.Categories) do
 		if category.offers then
 			for j, offer in ipairs(category.offers) do
-				if string.match(offer.name:lower(), searchString:lower()) then
+				local name = (offer.name or ""):lower()
+				local description = (offer.description or ""):lower()
+				local matches = true
+				for _, word in ipairs(words) do
+					if not name:find(word, 1, true) and not description:find(word, 1, true) then
+						matches = false
+						break
+					end
+				end
+				if matches then
 					table.insert(results, offer)
 				end
 			end
