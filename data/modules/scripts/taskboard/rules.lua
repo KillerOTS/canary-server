@@ -648,7 +648,8 @@ return function(api)
 		local state = api.state.ensure(player, false)
 		local activeTask = state.bounty.tasks[1]
 		local bestiaryUnlocked = false
-		if type(player.isMonsterBestiaryUnlocked) == "function" then
+		-- Monsters without a bestiary entry (raceId 0) have nothing to unlock.
+		if tonumber(raceId) > 0 and type(player.isMonsterBestiaryUnlocked) == "function" then
 			local checked, unlocked = pcall(player.isMonsterBestiaryUnlocked, player, tonumber(raceId))
 			bestiaryUnlocked = checked and unlocked == true
 		end
