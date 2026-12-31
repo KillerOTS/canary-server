@@ -31,7 +31,7 @@ end
 combatRecast:setCallback(CALLBACK_PARAM_CHAINPICKER, "canChainRecast")
 
 function getChainValueRecast(creature)
-	local targets = 7
+	local targets = 8 -- the first target plus 7 additional enemies, as the spell describes
 	return targets, 4, false
 end
 
@@ -64,7 +64,7 @@ end
 combat:setCallback(CALLBACK_PARAM_CHAINPICKER, "canChain")
 
 function getChainValue(creature)
-	local targets = 7
+	local targets = 8 -- the first target plus 7 additional enemies, as the spell describes
 	return targets, 4, false
 end
 
