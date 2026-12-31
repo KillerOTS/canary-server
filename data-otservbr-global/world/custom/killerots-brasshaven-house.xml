@@ -1,9 +1,19 @@
 <?xml version="1.0"?>
 <houses>
-	<house name="Piston Row 1" houseid="5001" entryx="30834" entryy="31651" entryz="7" rent="0" townid="40" size="49" clientid="65001" beds="2" />
-	<house name="Piston Row 2" houseid="5002" entryx="30843" entryy="31654" entryz="7" rent="0" townid="40" size="64" clientid="65002" beds="2" />
-	<house name="Gearwheel Cottage" houseid="5003" entryx="30836" entryy="31664" entryz="7" rent="0" townid="40" size="80" clientid="65003" beds="2" />
-	<house name="Copperpipe Lodge" houseid="5004" entryx="30848" entryy="31665" entryz="7" rent="0" townid="40" size="64" clientid="65004" beds="2" />
-	<house name="Steamwhistle Nook" houseid="5005" entryx="30823" entryy="31666" entryz="7" rent="0" townid="40" size="72" clientid="65005" beds="2" />
-	<house name="Clockmaker Residence" houseid="5006" entryx="30870" entryy="31662" entryz="7" rent="0" townid="40" size="49" clientid="65006" beds="2" />
+	<house name="Valve Gardens 1" houseid="5001" entryx="30830" entryy="31624" entryz="7" rent="0" townid="40" size="140" clientid="65001" beds="2" />
+	<house name="Valve Gardens 2" houseid="5002" entryx="30839" entryy="31624" entryz="7" rent="0" townid="40" size="127" clientid="65002" beds="2" />
+	<house name="Valve Gardens 3" houseid="5003" entryx="30848" entryy="31624" entryz="7" rent="0" townid="40" size="140" clientid="65003" beds="2" />
+	<house name="Valve Gardens 4" houseid="5004" entryx="30857" entryy="31624" entryz="7" rent="0" townid="40" size="127" clientid="65004" beds="2" />
+	<house name="Boiler Lane 1" houseid="5005" entryx="30826" entryy="31633" entryz="7" rent="0" townid="40" size="99" clientid="65005" beds="2" />
+	<house name="Boiler Lane 2" houseid="5006" entryx="30827" entryy="31642" entryz="7" rent="0" townid="40" size="98" clientid="65006" beds="2" />
+	<house name="Boiler Lane 3" houseid="5007" entryx="30826" entryy="31651" entryz="7" rent="0" townid="40" size="99" clientid="65007" beds="2" />
+	<house name="Piston Row 1" houseid="5008" entryx="30839" entryy="31649" entryz="7" rent="0" townid="40" size="85" clientid="65008" beds="2" />
+	<house name="Piston Row 2" houseid="5009" entryx="30845" entryy="31649" entryz="7" rent="0" townid="40" size="42" clientid="65009" beds="2" />
+	<house name="Piston Row 3" houseid="5010" entryx="30854" entryy="31649" entryz="7" rent="0" townid="40" size="49" clientid="65010" beds="2" />
+	<house name="Piston Row 4" houseid="5011" entryx="30860" entryy="31649" entryz="7" rent="0" townid="40" size="78" clientid="65011" beds="2" />
+	<house name="Gearwheel Gardens 1" houseid="5012" entryx="30832" entryy="31666" entryz="7" rent="0" townid="40" size="140" clientid="65012" beds="2" />
+	<house name="Gearwheel Gardens 2" houseid="5013" entryx="30838" entryy="31666" entryz="7" rent="0" townid="40" size="78" clientid="65013" beds="2" />
+	<house name="Gearwheel Gardens 3" houseid="5014" entryx="30847" entryy="31666" entryz="7" rent="0" townid="40" size="127" clientid="65014" beds="2" />
+	<house name="Gearwheel Gardens 4" houseid="5015" entryx="30856" entryy="31666" entryz="7" rent="0" townid="40" size="91" clientid="65015" beds="2" />
+	<house name="Gearwheel Gardens 5" houseid="5016" entryx="30862" entryy="31666" entryz="7" rent="0" townid="40" size="127" clientid="65016" beds="2" />
 </houses>

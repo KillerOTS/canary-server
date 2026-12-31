@@ -1,27 +1,27 @@
 <?xml version="1.0"?>
 <npcs>
-	<npc centerx="30843" centery="31613" centerz="7" radius="1">
-		<npc name="Archon Vapora" x="0" y="0" z="7" spawntime="60" direction="2" />
-	</npc>
-	<npc centerx="30858" centery="31611" centerz="7" radius="1">
-		<npc name="Madame Glimmer" x="0" y="0" z="7" spawntime="60" direction="2" />
-	</npc>
-	<npc centerx="30870" centery="31618" centerz="7" radius="1">
+	<npc centerx="30850" centery="31629" centerz="7" radius="1">
 		<npc name="Barnaby Cogwright" x="0" y="0" z="7" spawntime="60" direction="2" />
 	</npc>
-	<npc centerx="30857" centery="31624" centerz="7" radius="1">
-		<npc name="Otto Ledger" x="0" y="0" z="7" spawntime="60" direction="2" />
+	<npc centerx="30854" centery="31629" centerz="7" radius="1">
+		<npc name="Madame Glimmer" x="0" y="0" z="7" spawntime="60" direction="2" />
 	</npc>
-	<npc centerx="30868" centery="31644" centerz="7" radius="1">
+	<npc centerx="30858" centery="31629" centerz="7" radius="1">
 		<npc name="Silas Rivet" x="0" y="0" z="7" spawntime="60" direction="2" />
 	</npc>
-	<npc centerx="30814" centery="31644" centerz="7" radius="1">
-		<npc name="Greta Boiler" x="0" y="0" z="7" spawntime="60" direction="2" />
+	<npc centerx="30862" centery="31629" centerz="7" radius="1">
+		<npc name="Otto Ledger" x="0" y="0" z="7" spawntime="60" direction="2" />
 	</npc>
-	<npc centerx="30854" centery="31644" centerz="7" radius="1">
-		<npc name="Cornelius Deeds" x="0" y="0" z="7" spawntime="60" direction="2" />
+	<npc centerx="30850" centery="31635" centerz="7" radius="1">
+		<npc name="Greta Boiler" x="0" y="0" z="7" spawntime="60" direction="0" />
 	</npc>
-	<npc centerx="30860" centery="31660" centerz="7" radius="1">
-		<npc name="Professor Quillcog" x="0" y="0" z="7" spawntime="60" direction="2" />
+	<npc centerx="30854" centery="31635" centerz="7" radius="1">
+		<npc name="Archon Vapora" x="0" y="0" z="7" spawntime="60" direction="0" />
+	</npc>
+	<npc centerx="30858" centery="31635" centerz="7" radius="1">
+		<npc name="Cornelius Deeds" x="0" y="0" z="7" spawntime="60" direction="0" />
+	</npc>
+	<npc centerx="30862" centery="31635" centerz="7" radius="1">
+		<npc name="Professor Quillcog" x="0" y="0" z="7" spawntime="60" direction="0" />
 	</npc>
 </npcs>
