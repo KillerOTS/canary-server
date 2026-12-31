@@ -94,8 +94,12 @@ local function parseRequestStoreOffersTail(oldProtocol, msg)
 		return
 	end
 
-	msg:getByte()
-	msg:getByte()
+	-- Sort order and service type. The client sends them only with some actions (opening a category),
+	-- so read them only when they are there.
+	if msg:getUnreadBytes() >= 2 then
+		msg:getByte()
+		msg:getByte()
+	end
 end
 
 local function onRecvbyte(player, msg, byte)
