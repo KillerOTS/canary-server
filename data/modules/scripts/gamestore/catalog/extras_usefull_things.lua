@@ -62,7 +62,7 @@ return {
 			price = 900,
 			itemtype = 23721,
 			count = 1,
-			description = "<i>Carries as many gold, platinum or crystal coins as your capacity allows, however, no other items.</i>\n\n{character}\n{storeinbox}\n{once}\n{useicon} use it to open it\n{info} always placed on the first position of your Store inbox",
+			description = "<i>Carries any loot you put in it, coins and items alike, as long as your capacity allows. Set it as a loot container to have looted items go straight into it.</i>\n\n{character}\n{storeinbox}\n{once}\n{useicon} use it to open it\n{info} always placed on the first position of your Store inbox",
 			type = GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE,
 		},
 		{
