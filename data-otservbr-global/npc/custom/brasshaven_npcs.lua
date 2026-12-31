@@ -99,59 +99,48 @@ local function engineer(head, body, legs, feet, female)
 	return { lookType = female and 618 or 610, lookHead = head, lookBody = body, lookLegs = legs, lookFeet = feet, lookAddons = 3 }
 end
 
--- Temple: healing
-createNpc("Archon Vapora", {
-	outfit = engineer(0, 79, 97, 116, true),
-	profession = "normal",
-	voice = "The Great Engine breathes for all of us.",
-	greet = "Welcome to Brasshaven, |PLAYERNAME|. I can {heal} the wounded. The blue forcefield behind me leads back to {Thais}.",
-	talk = {
-		["thais"] = "Step into the forcefield at the north end of the cathedral and you will stand in the temple of Thais.",
-		["brasshaven"] = "A town built on glooth, brass and stubbornness. Ask Professor Quillcog in the arcade about its history.",
-		["job"] = "I keep the pressure of the Great Engine steady, and the people alive.",
-	},
-	onMessage = function(npc, player, message, npcHandler)
-		if not MsgContains(message, "heal") then
-			return true
-		end
-		if player:getHealth() >= player:getMaxHealth() * 0.4 then
-			npcHandler:say("You are running just fine. Come back when something is really broken.", npc, player)
-			return true
-		end
-		player:addHealth(math.floor(player:getMaxHealth() * 0.4) - player:getHealth())
-		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
-		npcHandler:say("There. A few new valves and you are as good as new.", npc, player)
-		return true
-	end,
-})
-
--- Weapons, armour and tools
+-- Arrows, bolts and quivers (same prices as the archery shop)
 createNpc("Barnaby Cogwright", {
 	outfit = engineer(115, 114, 95, 114),
 	bubble = SPEECHBUBBLE_TRADE,
-	voice = "Fresh from the forge! Mind the sparks!",
-	greet = "Mind the sparks, |PLAYERNAME|! Ask me for a {trade} if you need weapons, armour or tools.",
-	talk = { ["job"] = "I hammer things until they are weapons." },
+	voice = "Arrows, bolts, quivers! Straight as a piston rod!",
+	greet = "Welcome, |PLAYERNAME|! Ask me for a {trade} if your quiver is getting light.",
+	talk = { ["job"] = "I make things that fly in a straight line. Mostly." },
 	shop = {
-		{ itemName = "axe", clientId = 3274, buy = 20, sell = 7 },
-		{ itemName = "battle axe", clientId = 3266, buy = 235, sell = 80 },
-		{ itemName = "sword", clientId = 3264, buy = 85, sell = 25 },
-		{ itemName = "spike sword", clientId = 3271, buy = 8000, sell = 240 },
-		{ itemName = "two handed sword", clientId = 3265, buy = 950, sell = 450 },
-		{ itemName = "brass helmet", clientId = 3354, buy = 120, sell = 30 },
-		{ itemName = "steel helmet", clientId = 3351, buy = 580, sell = 293 },
-		{ itemName = "plate armor", clientId = 3357, buy = 1200, sell = 400 },
-		{ itemName = "brass shield", clientId = 3411, buy = 65, sell = 25 },
-		{ itemName = "steel shield", clientId = 3409, buy = 240, sell = 80 },
-		{ itemName = "dwarven shield", clientId = 3425, buy = 500, sell = 100 },
-		{ itemName = "rope", clientId = 3003, buy = 50, sell = 15 },
-		{ itemName = "shovel", clientId = 3457, buy = 50, sell = 8 },
-		{ itemName = "pick", clientId = 3456, buy = 50, sell = 15 },
-		{ itemName = "machete", clientId = 3308, buy = 35, sell = 6 },
-		{ itemName = "torch", clientId = 2920, buy = 2 },
-		{ itemName = "backpack", clientId = 2854, buy = 20 },
 		{ itemName = "arrow", clientId = 3447, buy = 3 },
+		{ itemName = "shatterstorm arrow", clientId = 53168, buy = 45 },
+		{ itemName = "firestorm arrow", clientId = 53169, buy = 75 },
+		{ itemName = "terrastorm arrow", clientId = 53170, buy = 75 },
+		{ itemName = "froststorm arrow", clientId = 53171, buy = 75 },
+		{ itemName = "thunderstorm arrow", clientId = 53172, buy = 75 },
+		{ itemName = "assassin star", clientId = 7368, buy = 100 },
+		{ itemName = "blue quiver", clientId = 35848, buy = 400 },
 		{ itemName = "bolt", clientId = 3446, buy = 4 },
+		{ itemName = "bow", clientId = 3350, buy = 400 },
+		{ itemName = "burst arrow", clientId = 3449, buy = 15 },
+		{ itemName = "crossbow", clientId = 3349, buy = 500 },
+		{ itemName = "crystalline arrow", clientId = 15793, buy = 20 },
+		{ itemName = "diamond arrow", clientId = 35901, buy = 130 },
+		{ itemName = "drill bolt", clientId = 16142, buy = 12 },
+		{ itemName = "earth arrow", clientId = 774, buy = 5 },
+		{ itemName = "envenomed arrow", clientId = 16143, buy = 12 },
+		{ itemName = "flaming arrow", clientId = 763, buy = 5 },
+		{ itemName = "flash arrow", clientId = 761, buy = 5 },
+		{ itemName = "infernal bolt", clientId = 6528, buy = 13 },
+		{ itemName = "onyx arrow", clientId = 7365, buy = 7 },
+		{ itemName = "piercing bolt", clientId = 7363, buy = 5 },
+		{ itemName = "power bolt", clientId = 3450, buy = 7 },
+		{ itemName = "prismatic bolt", clientId = 16141, buy = 20 },
+		{ itemName = "quiver", clientId = 35562, buy = 400 },
+		{ itemName = "red quiver", clientId = 35849, buy = 400 },
+		{ itemName = "royal spear", clientId = 7378, buy = 15 },
+		{ itemName = "shiver arrow", clientId = 762, buy = 5 },
+		{ itemName = "sniper arrow", clientId = 7364, buy = 5 },
+		{ itemName = "spear", clientId = 3277, buy = 9 },
+		{ itemName = "spectral bolt", clientId = 35902, buy = 70 },
+		{ itemName = "tarsal arrow", clientId = 14251, buy = 6 },
+		{ itemName = "throwing star", clientId = 3287, buy = 42 },
+		{ itemName = "vortex bolt", clientId = 14252, buy = 6 },
 	},
 })
 
@@ -187,25 +176,14 @@ createNpc("Madame Glimmer", {
 	},
 })
 
--- Loot buyer (same price list as The Lootmonger)
-createNpc("Silas Rivet", {
-	outfit = engineer(95, 121, 120, 115),
-	bubble = SPEECHBUBBLE_TRADE,
-	voice = "Scrap is just treasure nobody has bolted together yet!",
-	greet = "Got salvage, |PLAYERNAME|? Say {trade} and dump it on the counter.",
-	talk = { ["job"] = "I buy whatever you pull out of the yards, gears and golems included." },
-	shop = LootShopConfig,
-})
-
 -- Food and drink
 createNpc("Greta Boiler", {
 	outfit = engineer(78, 94, 58, 115, true),
 	bubble = SPEECHBUBBLE_TRADE,
 	voice = "Glooth steak! Still glowing!",
-	greet = "Sit down before you fall down, |PLAYERNAME|. Ask me for a {trade} if you are hungry.",
+	greet = "Eat something before you fall down, |PLAYERNAME|. Ask me for a {trade} if you are hungry.",
 	talk = {
-		["job"] = "I run the Leaky Boiler. The name is a warning.",
-		["yards"] = "Damaged golems wander just outside the gate. Cross the canal and they are not damaged any more.",
+		["job"] = "I feed people before they go out of the gate. Some even come back for seconds.",
 	},
 	shop = {
 		{ itemName = "meat", clientId = 3577, buy = 5 },
@@ -230,6 +208,23 @@ createNpc("Otto Ledger", {
 		npc:parseBankMessages(message, npc, player, npcHandler)
 		return true
 	end,
+})
+
+-- Post
+createNpc("Percy Postlewick", {
+	outfit = engineer(58, 87, 86, 114),
+	bubble = SPEECHBUBBLE_TRADE,
+	voice = "Letters and parcels! Now with less steam damage!",
+	greet = "Welcome to the post office, |PLAYERNAME|. Ask me for a {trade} if you want to send something. I can also explain the {mail}.",
+	talk = {
+		["job"] = "I run the post office. The blue mailbox next to the counter is mine, too.",
+		["mail"] = "Write the name of the receiver in the first line of a letter, or on a label that you put into a parcel. Then drop it into the blue mailbox next to me.",
+	},
+	shop = {
+		{ itemName = "label", clientId = 3507, buy = 1 },
+		{ itemName = "letter", clientId = 3505, buy = 8 },
+		{ itemName = "parcel", clientId = 3503, buy = 15 },
+	},
 })
 
 -- Houses. The client's house auction only knows official towns, so Brasshaven sells its own.
@@ -288,19 +283,4 @@ createNpc("Cornelius Deeds", {
 		end
 		return true
 	end,
-})
-
--- Guide and lore
-createNpc("Professor Quillcog", {
-	outfit = engineer(0, 113, 114, 95),
-	profession = "normal",
-	voice = "Pressure nominal. Mostly.",
-	greet = "Ah, |PLAYERNAME|! Careful, that lever is live. Ask me about the {town}, the {yards}, the {foundry} or the {underworks}.",
-	talk = {
-		["town"] = "Everyone who sells anything works right here in the arcade, next door to the depot. The cathedral is in the north-east, the houses are all around us, and the tramway leads out of the east gate.",
-		["yards"] = "The Rusted Yards begin at the gate. Damaged golems roam this side of the canal, working ones and rustheaps the far side.",
-		["foundry"] = "Follow the rails east. Glooth golems, metal gargoyles and walkers still run the night shift there. They have run it for forty years.",
-		["underworks"] = "Two stairways inside the foundry lead down. My war golems are there. I would like to say I left them there on purpose.",
-		["golem"] = "They were built to serve. Then somebody replaced the oil with glooth.",
-	},
 })
