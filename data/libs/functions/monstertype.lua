@@ -12,6 +12,11 @@ function MonsterType:generateLootRoll(config, resultTable, player)
 	local factor = config.factor or 1.0
 	if self:isRewardBoss() then
 		factor = factor * SCHEDULE_BOSS_LOOT_RATE / 100
+		-- KillerOTS: bosses drop at RATE_BOSS_LOOT instead of rateLoot (see data/global.lua)
+		local rateLoot = configManager.getNumber(configKeys.RATE_LOOT)
+		if RATE_BOSS_LOOT and rateLoot > 0 then
+			factor = factor * RATE_BOSS_LOOT / rateLoot
+		end
 	end
 
 	local result = resultTable or {}

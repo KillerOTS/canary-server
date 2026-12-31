@@ -7208,7 +7208,8 @@ void Player::addUnjustifiedDead(const std::shared_ptr<Player> &attacked, double 
 	const bool expert = ExpertPvp::isEnabled();
 	for (const auto &kill : unjustifiedKills) {
 		const auto diff = time(nullptr) - kill.time;
-		if (diff <= (expert ? 24 : 4) * 60 * 60) {
+		// The day window matches sendUnjustifiedPoints, so the skull follows the counter the client shows.
+		if (diff <= 24 * 60 * 60) {
 			dayKills += expert ? kill.weight : 1.0;
 		}
 		if (diff <= 7 * 24 * 60 * 60) {

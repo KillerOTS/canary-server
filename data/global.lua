@@ -68,6 +68,9 @@ SCHEDULE_BOSS_LOOT_RATE = 100
 SCHEDULE_SKILL_RATE = 100
 SCHEDULE_SPAWN_RATE = 100
 
+-- KillerOTS: loot rate of reward bosses (monsters use rateLoot from config.lua)
+RATE_BOSS_LOOT = 3
+
 -- MARRY
 PROPOSED_STATUS = 1
 MARRIED_STATUS = 2

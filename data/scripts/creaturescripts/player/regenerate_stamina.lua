@@ -16,10 +16,11 @@ function regenerateStamina.onLogin(player)
 
 	local staminaMinutes = player:getStamina()
 	local maxNormalStaminaRegen = 2340 - math.min(2340, staminaMinutes)
-	local regainStaminaMinutes = offlineTime / 180
+	-- KillerOTS: 1 minute of stamina per 2 offline minutes (orange) and per 5 offline minutes (green)
+	local regainStaminaMinutes = offlineTime / 120
 
 	if regainStaminaMinutes > maxNormalStaminaRegen then
-		local happyHourStaminaRegen = (offlineTime - (maxNormalStaminaRegen * 180)) / 360
+		local happyHourStaminaRegen = (offlineTime - (maxNormalStaminaRegen * 120)) / 300
 		staminaMinutes = math.min(2520, math.max(2340, staminaMinutes) + happyHourStaminaRegen)
 	else
 		staminaMinutes = staminaMinutes + regainStaminaMinutes
