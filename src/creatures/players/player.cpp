@@ -13586,7 +13586,11 @@ void Player::setHarmony(uint8_t newHarmony) {
 }
 
 double_t Player::getHarmonyBonus() {
-	if (harmony == 0) {
+	return getHarmonyBonus(harmony);
+}
+
+double_t Player::getHarmonyBonus(uint8_t harmonyPoints) {
+	if (harmonyPoints == 0) {
 		return 1;
 	}
 
@@ -13610,12 +13614,12 @@ double_t Player::getHarmonyBonus() {
 		return 1;
 	}
 
-	const double_t bonusPercent = harmonyBaseBonus * (pow(2, harmony - 1)) / 100.;
+	const double_t bonusPercent = harmonyBaseBonus * (pow(2, harmonyPoints - 1)) / 100.;
 	return 1 + bonusPercent;
 }
 
-std::pair<uint64_t, uint64_t> Player::getHarmonyDamage(double min, double max) {
-	auto harmonyBonus = getHarmonyBonus();
+std::pair<uint64_t, uint64_t> Player::getHarmonyDamage(double min, double max, std::optional<uint8_t> harmonyPoints) {
+	auto harmonyBonus = harmonyPoints ? getHarmonyBonus(*harmonyPoints) : getHarmonyBonus();
 	return std::make_pair(min * harmonyBonus, max * harmonyBonus);
 }
 

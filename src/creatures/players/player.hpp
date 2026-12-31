@@ -269,7 +269,7 @@ public:
 	 * @param max Maximum base damage.
 	 * @return Pair containing final min and max damage.
 	 */
-	std::pair<uint64_t, uint64_t> getHarmonyDamage(double min, double max);
+	std::pair<uint64_t, uint64_t> getHarmonyDamage(double min, double max, std::optional<uint8_t> harmonyPoints = std::nullopt);
 
 	static std::shared_ptr<Task> createPlayerTask(uint32_t delay, std::function<void(void)> f, const std::string &context);
 
@@ -1730,6 +1730,7 @@ private:
 	void addBosstiaryKill(const std::shared_ptr<MonsterType> &mType);
 
 	double_t getHarmonyBonus();
+	double_t getHarmonyBonus(uint8_t harmonyPoints);
 
 	/**
 	 * @brief Heals the player and a nearby party member using Harmony charges.

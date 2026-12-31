@@ -1524,14 +1524,33 @@ bool Combat::doCombatChain(const std::shared_ptr<Creature> &caster, const std::s
 				continue;
 			}
 			const std::weak_ptr<Creature> weakTarget = nextTarget;
+			// Roll the damage now, while the caster is in the state the spell was cast in. The hops run
+			// later, after the cast has already spent resources such as a monk's Harmony, which the
+			// damage formula reads.
+			std::optional<CombatDamage> castDamage;
+			if (params.combatType != COMBAT_NONE) {
+				castDamage = getCombatDamage(caster, nextTarget, elementalSpellCast);
+			}
 			g_dispatcher().scheduleEvent(
-				delay, [weakCombat, weakCaster, weakTarget, from, affected, damageMultiplier, elementalSpellCast]() {
+				delay, [weakCombat, weakCaster, weakTarget, from, affected, damageMultiplier, castDamage]() {
 					const auto combat = weakCombat.lock();
 					const auto caster = weakCaster.lock();
 					const auto nextTarget = weakTarget.lock();
 					if (combat && caster && nextTarget && !caster->isRemoved() && !caster->isDead() && !nextTarget->isRemoved() && !nextTarget->isDead()) {
 						Combat::doChainEffect(caster, from, nextTarget->getPosition(), combat->params.chainEffect);
-						combat->doCombat(caster, nextTarget, from, affected, damageMultiplier, elementalSpellCast);
+						if (!castDamage) {
+							doCombatDefault(caster, nextTarget, from, combat->params);
+							return;
+						}
+						CombatDamage damage = *castDamage;
+						damage.primary.value = static_cast<int32_t>(std::round(damage.primary.value * damageMultiplier));
+						damage.secondary.value = static_cast<int32_t>(std::round(damage.secondary.value * damageMultiplier));
+						damage.affected = affected;
+						if (damage.primary.type != COMBAT_MANADRAIN) {
+							doCombatHealth(caster, nextTarget, from, damage, combat->params);
+						} else {
+							doCombatMana(caster, nextTarget, from, damage, combat->params);
+						}
 					}
 				},
 				"Combat::doCombatChain"

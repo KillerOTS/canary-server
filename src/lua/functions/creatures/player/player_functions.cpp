@@ -5668,21 +5668,26 @@ int PlayerFunctions::luaPlayerGetHarmony(lua_State* L) {
  * @function Player:getHarmonyDamage
  * @param baseMin integer
  * @param baseMax integer
+ * @param harmony? integer Harmony points to scale with instead of the current ones (e.g. those a spell was cast with)
  * @return integer min
  * @return integer max
  */
 int PlayerFunctions::luaPlayerGetHarmonyDamage(lua_State* L) {
-	// player:getHarmonyDamage(baseMin, baseMax)
+	// player:getHarmonyDamage(baseMin, baseMax[, harmony])
 	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
 	if (!player) {
 		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
 		return 1;
 	}
 
-	const auto baseMin = Lua::getNumber<uint16_t>(L, 2);
-	const auto baseMax = Lua::getNumber<uint16_t>(L, 3);
+	const auto baseMin = Lua::getNumber<double>(L, 2);
+	const auto baseMax = Lua::getNumber<double>(L, 3);
+	std::optional<uint8_t> harmonyPoints;
+	if (lua_gettop(L) >= 4 && !lua_isnil(L, 4)) {
+		harmonyPoints = Lua::getNumber<uint8_t>(L, 4);
+	}
 
-	const auto [min, max] = player->getHarmonyDamage(baseMin, baseMax);
+	const auto [min, max] = player->getHarmonyDamage(baseMin, baseMax, harmonyPoints);
 
 	lua_pushnumber(L, min);
 	lua_pushnumber(L, max);

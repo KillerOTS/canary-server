@@ -16,7 +16,8 @@ function onGetFormulaValuesRecast(player, skill, attack, factor)
 	local min = (damage - (damage / 10)) * defaultDecreasedDamage
 	local max = (damage + (damage / 10)) * defaultDecreasedDamage
 
-	local harmonyMin, harmonyMax = player:getHarmonyDamage(min, max)
+	-- The repeat only happens after a cast with full Harmony, which that cast has already spent.
+	local harmonyMin, harmonyMax = player:getHarmonyDamage(min, max, 5)
 	return -harmonyMin, -harmonyMax
 end
 combatRecast:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValuesRecast")
