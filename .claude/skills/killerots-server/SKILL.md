@@ -50,6 +50,6 @@ Repos live side by side in `D:\KillerOTS`: `server`, `client` (OTClient Redempti
 ## Client compatibility (15.32)
 
 - Server accepts modern clients only with protocol 1532 (`CLIENT_VERSION`). The OTClient branch `killerots/protocol-1532` (local) implements it, gated by `g_game.getClientVersion() >= 1532`; the client must have version 1532 selected (1525 gives "invalid packet size").
-- Client assets for 1532 are junctions to the 15.24 (`1525`) folders until official 15.32 assets are available.
+- Client assets for 1532: junction `data/things/1532` -> `data/things/assets-15.40-killerots` (official 15.40 + ours; see client `docs/assets-update.md`). KillerOTS item/outfit ids count down from 65534; never use ids just above the official maximum.
 - When changing a server packet, check the matching parser in `client/src/client/protocolgameparse.cpp` / `protocolgamesend.cpp` and rebuild the client with `D:\KillerOTS\_local\build-client.cmd` (close OTClient first). Lua/HTML/CSS module changes only need a client restart.
 - Known gaps: portable forge request (0xED now needs a selector byte), bestiary/charms 0xD6/0xD7, Cyclopedia, highscores, prey selector byte, weapon proficiency 0xBB.
