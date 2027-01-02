@@ -4,7 +4,7 @@ local monster = {}
 monster.description = "a cogcrawler"
 monster.experience = 20800
 monster.outfit = {
-	lookType = 3001,
+	lookType = 65534,
 	lookHead = 0,
 	lookBody = 0,
 	lookLegs = 0,
@@ -29,7 +29,7 @@ monster.Bestiary = {
 monster.health = 23400
 monster.maxHealth = 23400
 monster.race = "energy"
-monster.corpse = 60001
+monster.corpse = 65533
 monster.speed = 210
 monster.manaCost = 0
 

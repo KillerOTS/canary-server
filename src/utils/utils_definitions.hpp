@@ -632,7 +632,7 @@ enum ItemID_t : uint16_t {
 	ITEM_GOLD_COIN = 3031,
 	ITEM_PLATINUM_COIN = 3035,
 	ITEM_CRYSTAL_COIN = 3043,
-	ITEM_OBSIDIAN_COIN = 60000, // KillerOTS currency worth 100 crystal coins
+	ITEM_OBSIDIAN_COIN = 65534, // KillerOTS currency worth 100 crystal coins
 	ITEM_STORE_COIN = 22118,
 
 	ITEM_MINOR_CRYSTALLINE_TOKENS = 16128,

@@ -4,7 +4,7 @@ local monster = {}
 monster.description = "a rust hound"
 monster.experience = 21900
 monster.outfit = {
-	lookType = 3002,
+	lookType = 65533,
 	lookHead = 0,
 	lookBody = 0,
 	lookLegs = 0,
@@ -29,7 +29,7 @@ monster.Bestiary = {
 monster.health = 25900
 monster.maxHealth = 25900
 monster.race = "energy"
-monster.corpse = 60002
+monster.corpse = 65532
 monster.speed = 240
 monster.manaCost = 0
 

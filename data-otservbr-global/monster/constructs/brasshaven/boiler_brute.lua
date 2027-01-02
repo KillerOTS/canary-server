@@ -4,7 +4,7 @@ local monster = {}
 monster.description = "a boiler brute"
 monster.experience = 23300
 monster.outfit = {
-	lookType = 3003,
+	lookType = 65532,
 	lookHead = 0,
 	lookBody = 0,
 	lookLegs = 0,
@@ -29,7 +29,7 @@ monster.Bestiary = {
 monster.health = 29300
 monster.maxHealth = 29300
 monster.race = "energy"
-monster.corpse = 60003
+monster.corpse = 65531
 monster.speed = 200
 monster.manaCost = 0
 

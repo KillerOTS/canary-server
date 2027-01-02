@@ -4,7 +4,7 @@ local monster = {}
 monster.description = "a forge colossus"
 monster.experience = 24600
 monster.outfit = {
-	lookType = 3005,
+	lookType = 65530,
 	lookHead = 0,
 	lookBody = 0,
 	lookLegs = 0,
@@ -29,7 +29,7 @@ monster.Bestiary = {
 monster.health = 32700
 monster.maxHealth = 32700
 monster.race = "energy"
-monster.corpse = 60005
+monster.corpse = 65529
 monster.speed = 190
 monster.manaCost = 0
 

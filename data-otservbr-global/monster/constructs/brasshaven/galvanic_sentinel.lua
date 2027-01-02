@@ -4,7 +4,7 @@ local monster = {}
 monster.description = "a galvanic sentinel"
 monster.experience = 21700
 monster.outfit = {
-	lookType = 3004,
+	lookType = 65531,
 	lookHead = 0,
 	lookBody = 0,
 	lookLegs = 0,
@@ -29,7 +29,7 @@ monster.Bestiary = {
 monster.health = 25100
 monster.maxHealth = 25100
 monster.race = "energy"
-monster.corpse = 60004
+monster.corpse = 65530
 monster.speed = 205
 monster.manaCost = 0
 

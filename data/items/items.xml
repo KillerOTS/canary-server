@@ -89658,103 +89658,103 @@ Granted by TibiaGoals.com"/>
 		<attribute key="type" value="carpet"/>
 		<attribute key="wrapableto" value="23398"/>
 	</item>
-	<item id="60000" article="an" name="obsidian coin">
+	<item id="65534" article="an" name="obsidian coin">
 		<attribute key="primarytype" value="valuables"/>
 		<attribute key="description" value="It is worth 100 crystal coins."/>
 		<attribute key="weight" value="10"/>
 	</item>
-	<item id="60001" article="a" name="dead cogcrawler">
+	<item id="65533" article="a" name="dead cogcrawler">
 		<attribute key="duration" value="10"/>
-		<attribute key="decayTo" value="60006"/>
+		<attribute key="decayTo" value="65528"/>
 		<attribute key="containersize" value="24"/>
 	</item>
-	<item id="60006" article="a" name="dead cogcrawler">
+	<item id="65528" article="a" name="dead cogcrawler">
 		<attribute key="duration" value="300"/>
-		<attribute key="decayTo" value="60007"/>
+		<attribute key="decayTo" value="65527"/>
 		<attribute key="containersize" value="24"/>
 	</item>
-	<item id="60007" article="a" name="dead cogcrawler">
+	<item id="65527" article="a" name="dead cogcrawler">
 		<attribute key="duration" value="300"/>
-		<attribute key="decayTo" value="60008"/>
+		<attribute key="decayTo" value="65526"/>
 		<attribute key="containersize" value="12"/>
 	</item>
-	<item id="60008" article="a" name="dead cogcrawler">
+	<item id="65526" article="a" name="dead cogcrawler">
 		<attribute key="duration" value="60"/>
 		<attribute key="decayTo" value="0"/>
 	</item>
-	<item id="60002" article="a" name="dead rust hound">
+	<item id="65532" article="a" name="dead rust hound">
 		<attribute key="duration" value="10"/>
-		<attribute key="decayTo" value="60009"/>
+		<attribute key="decayTo" value="65525"/>
 		<attribute key="containersize" value="24"/>
 	</item>
-	<item id="60009" article="a" name="dead rust hound">
+	<item id="65525" article="a" name="dead rust hound">
 		<attribute key="duration" value="300"/>
-		<attribute key="decayTo" value="60010"/>
+		<attribute key="decayTo" value="65524"/>
 		<attribute key="containersize" value="24"/>
 	</item>
-	<item id="60010" article="a" name="dead rust hound">
+	<item id="65524" article="a" name="dead rust hound">
 		<attribute key="duration" value="300"/>
-		<attribute key="decayTo" value="60011"/>
+		<attribute key="decayTo" value="65523"/>
 		<attribute key="containersize" value="12"/>
 	</item>
-	<item id="60011" article="a" name="dead rust hound">
+	<item id="65523" article="a" name="dead rust hound">
 		<attribute key="duration" value="60"/>
 		<attribute key="decayTo" value="0"/>
 	</item>
-	<item id="60003" article="a" name="dead boiler brute">
+	<item id="65531" article="a" name="dead boiler brute">
 		<attribute key="duration" value="10"/>
-		<attribute key="decayTo" value="60012"/>
+		<attribute key="decayTo" value="65522"/>
 		<attribute key="containersize" value="24"/>
 	</item>
-	<item id="60012" article="a" name="dead boiler brute">
+	<item id="65522" article="a" name="dead boiler brute">
 		<attribute key="duration" value="300"/>
-		<attribute key="decayTo" value="60013"/>
+		<attribute key="decayTo" value="65521"/>
 		<attribute key="containersize" value="24"/>
 	</item>
-	<item id="60013" article="a" name="dead boiler brute">
+	<item id="65521" article="a" name="dead boiler brute">
 		<attribute key="duration" value="300"/>
-		<attribute key="decayTo" value="60014"/>
+		<attribute key="decayTo" value="65520"/>
 		<attribute key="containersize" value="12"/>
 	</item>
-	<item id="60014" article="a" name="dead boiler brute">
+	<item id="65520" article="a" name="dead boiler brute">
 		<attribute key="duration" value="60"/>
 		<attribute key="decayTo" value="0"/>
 	</item>
-	<item id="60004" article="a" name="dead galvanic sentinel">
+	<item id="65530" article="a" name="dead galvanic sentinel">
 		<attribute key="duration" value="10"/>
-		<attribute key="decayTo" value="60015"/>
+		<attribute key="decayTo" value="65519"/>
 		<attribute key="containersize" value="24"/>
 	</item>
-	<item id="60015" article="a" name="dead galvanic sentinel">
+	<item id="65519" article="a" name="dead galvanic sentinel">
 		<attribute key="duration" value="300"/>
-		<attribute key="decayTo" value="60016"/>
+		<attribute key="decayTo" value="65518"/>
 		<attribute key="containersize" value="24"/>
 	</item>
-	<item id="60016" article="a" name="dead galvanic sentinel">
+	<item id="65518" article="a" name="dead galvanic sentinel">
 		<attribute key="duration" value="300"/>
-		<attribute key="decayTo" value="60017"/>
+		<attribute key="decayTo" value="65517"/>
 		<attribute key="containersize" value="12"/>
 	</item>
-	<item id="60017" article="a" name="dead galvanic sentinel">
+	<item id="65517" article="a" name="dead galvanic sentinel">
 		<attribute key="duration" value="60"/>
 		<attribute key="decayTo" value="0"/>
 	</item>
-	<item id="60005" article="a" name="dead forge colossus">
+	<item id="65529" article="a" name="dead forge colossus">
 		<attribute key="duration" value="10"/>
-		<attribute key="decayTo" value="60018"/>
+		<attribute key="decayTo" value="65516"/>
 		<attribute key="containersize" value="24"/>
 	</item>
-	<item id="60018" article="a" name="dead forge colossus">
+	<item id="65516" article="a" name="dead forge colossus">
 		<attribute key="duration" value="300"/>
-		<attribute key="decayTo" value="60019"/>
+		<attribute key="decayTo" value="65515"/>
 		<attribute key="containersize" value="24"/>
 	</item>
-	<item id="60019" article="a" name="dead forge colossus">
+	<item id="65515" article="a" name="dead forge colossus">
 		<attribute key="duration" value="300"/>
-		<attribute key="decayTo" value="60020"/>
+		<attribute key="decayTo" value="65514"/>
 		<attribute key="containersize" value="12"/>
 	</item>
-	<item id="60020" article="a" name="dead forge colossus">
+	<item id="65514" article="a" name="dead forge colossus">
 		<attribute key="duration" value="60"/>
 		<attribute key="decayTo" value="0"/>
 	</item>
