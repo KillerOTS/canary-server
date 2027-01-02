@@ -20,8 +20,8 @@
 #include "world/world_runtime.hpp"
 #include "world/world_behaviors.hpp"
 #include "game/zones/zone.hpp"
+#include "io/io_wheel.hpp"
 #include "lib/di/container.hpp"
-#include "lua/creature/events.hpp"
 #include "lua/modules/modules.hpp"
 #include "lua/scripts/lua_environment.hpp"
 #include "lua/scripts/scripts.hpp"
@@ -103,6 +103,10 @@ bool GameReload::reloadAll() {
 	reloadResults.reserve(magic_enum::enum_count<Reload_t>());
 
 	for (auto value : magic_enum::enum_values<Reload_t>()) {
+		if (value == Reload_t::RELOAD_TYPE_EVENTS) {
+			// The same work as RELOAD_TYPE_SCRIPTS, which is also in this list.
+			continue;
+		}
 		const auto name = magic_enum::enum_name(value);
 		g_logger().info("Reloading: {}", name);
 		if (value != Reload_t::RELOAD_TYPE_ALL) {
@@ -132,9 +136,8 @@ bool GameReload::reloadConfig() {
 }
 
 bool GameReload::reloadEvents() {
-	const bool result = g_events().loadFromXml();
-	logReloadStatus("Events", result);
-	return result;
+	// The event callbacks can be in any script, so they are reloaded with all of them.
+	return reloadScripts();
 }
 
 bool GameReload::reloadModules() {
@@ -206,8 +209,13 @@ bool GameReload::reloadScripts() {
 	const bool datapackScriptsLoaded = g_scripts().loadScripts(datapackFolder + "/scripts", false, true);
 	const bool coreScriptsLoaded = g_scripts().loadScripts(coreFolder + "/scripts", false, true);
 
+	// The spells are new objects, without what the wheel gives to them. It comes before the items, which send the costs to the players.
+	g_game().getIOWheel()->initializeGlobalData(true);
+
 	// It should come last, after everything else has been cleaned up.
-	const bool monstersLoaded = reloadMonsters();
+	// The core libraries were just loaded, and loading them again would register their events twice.
+	const bool monstersLoaded = loadMonsters();
+	logReloadStatus("Monsters", monstersLoaded);
 	const bool npcsLoaded = reloadNpcs();
 	const bool itemsLoaded = reloadItems();
 	bool extensionsLoaded = true;
@@ -238,20 +246,17 @@ bool GameReload::reloadItems() {
 }
 
 bool GameReload::reloadMonsters() {
+	const auto &coreFolder = g_configManager().getString(CORE_DIRECTORY);
+	const bool coreLibrariesLoaded = g_scripts().loadScripts(coreFolder + "/scripts/lib", true, false);
+	const bool loaded = loadMonsters() && coreLibrariesLoaded;
+	logReloadStatus("Monsters", loaded);
+	return loaded;
+}
+
+bool GameReload::loadMonsters() {
 	g_monsters().clear();
 	const auto &datapackFolder = g_configManager().getString(DATA_DIRECTORY);
-	const auto &coreFolder = g_configManager().getString(CORE_DIRECTORY);
-
-	const bool scriptsLoaded = g_scripts().loadScripts(coreFolder + "/scripts/lib", true, false);
-	const bool monsterScriptsLoaded = g_scripts().loadScripts(datapackFolder + "/monster", false, true);
-
-	if (scriptsLoaded && monsterScriptsLoaded) {
-		logReloadStatus("Monsters", true);
-		return true;
-	} else {
-		logReloadStatus("Monsters", false);
-		return false;
-	}
+	return g_scripts().loadScripts(datapackFolder + "/monster", false, true);
 }
 
 bool GameReload::reloadNpcs() {

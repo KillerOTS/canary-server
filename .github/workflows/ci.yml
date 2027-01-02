@@ -20,7 +20,7 @@ on:
       - "vcproj/**"
       - "vcpkg.json"
       - ".mise.toml"
-      - ".github/requirements-cmake-format.txt"
+      - ".github/requirements-*.txt"
       - "vcpkg-configuration.json"
       - "vcpkg-registry/**"
       - "CMakeLists.txt"
@@ -45,7 +45,7 @@ on:
       - "vcproj/**"
       - "vcpkg.json"
       - ".mise.toml"
-      - ".github/requirements-cmake-format.txt"
+      - ".github/requirements-*.txt"
       - "vcpkg-configuration.json"
       - "vcpkg-registry/**"
       - "CMakeLists.txt"
@@ -53,9 +53,10 @@ on:
       - ".github/scripts/**"
       - ".github/workflows/**"
 
+# A push to main keeps its own run: a cancelled run shows the commit as failed.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   changes:
@@ -69,7 +70,7 @@ jobs:
       full_matrix: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || steps.filter.outputs.engine == 'true' }}
       run_canary_smoke: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || steps.filter.outputs.engine == 'true' || steps.filter.outputs.shared_datapack == 'true' || steps.filter.outputs.canary_datapack == 'true' }}
       run_global_smoke: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || steps.filter.outputs.engine == 'true' || steps.filter.outputs.shared_datapack == 'true' || steps.filter.outputs.global_datapack == 'true' }}
-      docker: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.docker }}
+      docker: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.docker == 'true' || (github.event_name == 'push' && steps.filter.outputs.docker_content == 'true') }}
       docker_quickstart: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.docker_quickstart }}
     steps:
       - name: Checkout repository
@@ -91,7 +92,7 @@ jobs:
               - "vcproj/**"
               - "vcpkg.json"
               - ".mise.toml"
-              - ".github/requirements-cmake-format.txt"
+              - ".github/requirements-*.txt"
               - ".github/workflows/update_vcpkg_baseline.yml"
               - "vcpkg-configuration.json"
               - "vcpkg-registry/**"
@@ -108,6 +109,7 @@ jobs:
               - "data-canary/**"
             global_datapack:
               - "data-otservbr-global/**"
+              - "tools/worldmap/**"
             docker:
               - "docker/**"
               - "src/**"
@@ -123,6 +125,11 @@ jobs:
               - ".github/workflows/reusable-build-docker.yml"
               - ".github/workflows/reusable-docker-quickstart-smoke.yml"
               - ".github/scripts/**"
+            # Datapacks copied into the published image. They need a new image on main, but not a build in each pull request.
+            docker_content:
+              - "data/**"
+              - "data-canary/**"
+              - "data-otservbr-global/**"
             docker_quickstart:
               - "docker/docker-compose.yml"
               - "docker/.env.dist"

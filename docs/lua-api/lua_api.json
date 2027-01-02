@@ -1233,6 +1233,17 @@
     ],
     "EventCallback": [
       {
+        "name": "priority",
+        "overloads": [
+          "fun(self: EventCallback): number"
+        ],
+        "params": [
+          "value: number"
+        ],
+        "return": "boolean",
+        "source": "src/lua/functions/events/event_callback_functions.cpp"
+      },
+      {
         "name": "register",
         "params": [
           "...: any"
@@ -1777,6 +1788,12 @@
         "name": "processCyclopediaAndBazaarServerSave",
         "params": [],
         "return": "boolean",
+        "source": "src/lua/functions/core/game/game_functions.cpp"
+      },
+      {
+        "name": "refreshGuildWars",
+        "params": [],
+        "return": "boolean false when the database query fails; the players then keep their wars",
         "source": "src/lua/functions/core/game/game_functions.cpp"
       },
       {
@@ -6028,7 +6045,7 @@
       {
         "name": "canCast",
         "params": [
-          "spell: any"
+          "spell: Spell"
         ],
         "return": "boolean|nil",
         "source": "src/lua/functions/creatures/player/player_functions.cpp"

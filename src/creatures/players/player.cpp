@@ -61,7 +61,6 @@
 #include "lua/callbacks/events_callbacks.hpp"
 #include "lua/creature/actions.hpp"
 #include "lua/creature/creatureevent.hpp"
-#include "lua/creature/events.hpp"
 #include "lua/creature/movement.hpp"
 #include "map/spectators.hpp"
 #include "creatures/players/vocations/vocation.hpp"
@@ -117,6 +116,66 @@ namespace {
 			default:
 				return 3000;
 		}
+	}
+
+	/// Where an item gives its bonus, in the order in which the items are asked.
+	constexpr std::array wornSlots {
+		CONST_SLOT_HEAD,
+		CONST_SLOT_NECKLACE,
+		CONST_SLOT_BACKPACK,
+		CONST_SLOT_ARMOR,
+		CONST_SLOT_RIGHT,
+		CONST_SLOT_LEFT,
+		CONST_SLOT_LEGS,
+		CONST_SLOT_FEET,
+		CONST_SLOT_RING,
+	};
+
+	/// Adds a bonus of the worn items. With useCharges, each item that has this bonus and has charges loses one.
+	template <typename GetBonus>
+	[[nodiscard]] int32_t sumWornBonus(std::span<const std::shared_ptr<Item>> inventory, bool useCharges, const GetBonus &getBonus) {
+		int32_t sum = 0;
+		// To lose a charge can change the inventory, so it happens after the walk.
+		std::vector<std::shared_ptr<Item>> chargedItems;
+		for (const auto slot : wornSlots) {
+			const auto &item = inventory[slot];
+			if (!item) {
+				continue;
+			}
+			const auto &abilities = Item::items[item->getID()].abilities;
+			const int32_t bonus = abilities ? getBonus(*abilities) : 0;
+			if (bonus == 0) {
+				continue;
+			}
+			sum += bonus;
+			if (useCharges && item->getCharges() != 0) {
+				chargedItems.push_back(item);
+			}
+		}
+
+		for (const auto &item : chargedItems) {
+			if (const uint16_t charges = item->getCharges(); charges != 0) {
+				g_game().transformItem(item, item->getID(), charges - 1);
+			}
+		}
+		return sum;
+	}
+
+	constexpr uint8_t FORGE_CONVERGENCE_CLASSIFICATION = 4;
+
+	// The same pairs that ProtocolGame::sendOpenForge offers. A client can send any other pair.
+	[[nodiscard]] bool canFuseForgeItems(const std::shared_ptr<Item> &firstItem, const std::shared_ptr<Item> &secondItem, bool convergence) {
+		if (!convergence) {
+			return firstItem->getID() == secondItem->getID();
+		}
+
+		const auto forgeSlot = [](const std::shared_ptr<Item> &item) {
+			const auto slotPosition = item->getSlotPosition();
+			return (slotPosition & SLOTP_TWO_HAND) != 0 ? static_cast<int32_t>(SLOTP_HAND) : slotPosition;
+		};
+		return firstItem->getClassification() == FORGE_CONVERGENCE_CLASSIFICATION
+			&& secondItem->getClassification() == FORGE_CONVERGENCE_CLASSIFICATION
+			&& forgeSlot(firstItem) == forgeSlot(secondItem);
 	}
 
 	[[nodiscard]] double getItemImbuementSkillEquipment(const std::shared_ptr<Item> &item, uint16_t skill) {
@@ -553,7 +612,7 @@ int32_t Player::getWeaponSkill(const std::shared_ptr<Item> &item) const {
 }
 
 uint16_t Player::getDistanceAttackSkill(const int32_t attackSkill, const int32_t weaponAttack) const {
-	// Correct calculation of getWeaponSkill function (getMaxWeaponDamage) for Paladins
+	// Correct calculation of getWeaponSkill function (WeaponFormulas) for Paladins
 	const double skillFactor = (attackSkill + 4) / 28.;
 	// Below skill 24 this is negative; clamp it so the uint16_t does not wrap to ~65533 in the Cyclopedia.
 	return static_cast<uint16_t>(std::max(0.0, weaponAttack * skillFactor - weaponAttack));
@@ -599,7 +658,7 @@ uint16_t Player::getAttackSkill(const std::shared_ptr<Item> &item) const {
 		}
 	}
 
-	// Correct calculation of getWeaponSkill function (getMaxWeaponDamage)
+	// Correct calculation of getWeaponSkill function (WeaponFormulas)
 	const double skillFactor = (attackSkill + 4) / 28.;
 	const auto weaponAttack = item->getAttack();
 	// Below skill 24 this is negative; clamp it so the uint16_t does not wrap to ~65533 in the Cyclopedia.
@@ -636,6 +695,10 @@ uint8_t Player::getWeaponSkillId(const std::shared_ptr<Item> &item) const {
 
 uint16_t Player::calculateFlatDamageHealing() const {
 	return FlatDamageHealing::calculateBase(level);
+}
+
+double Player::getAugmentableShare(const CombatDamage &damage) const {
+	return FlatDamageHealing::augmentableShare(static_cast<int64_t>(damage.primary.value) + damage.secondary.value, calculateFlatDamageHealing());
 }
 
 FlatDamageHealing::Stats Player::getFlatDamageHealingStats() const {
@@ -688,7 +751,7 @@ int32_t Player::getArmor() const {
 			armor += inventoryItem->getArmor();
 		}
 	}
-	return armor * static_cast<int32_t>(vocation->armorMultiplier);
+	return armor * static_cast<int32_t>(vocation->getFactors().armor);
 }
 
 int32_t Player::getMantra() const {
@@ -823,7 +886,7 @@ int32_t Player::getDefense(bool sendToClient /* = false*/) const {
 
 	auto defenseScalingFactor = shield ? 0.16f : (weapon && weapon->getDefense() > 0 ? 0.146f : 0.15f);
 
-	return ((defenseSkill / 4.0 + 2.23) * defenseValue * getDefenseFactor(sendToClient) * defenseScalingFactor) * vocation->defenseMultiplier;
+	return ((defenseSkill / 4.0 + 2.23) * defenseValue * getDefenseFactor(sendToClient) * defenseScalingFactor) * vocation->getFactors().defense;
 }
 
 uint16_t Player::getDefenseEquipment() const {
@@ -1048,24 +1111,9 @@ std::shared_ptr<Party> Player::getParty() const {
 }
 
 int32_t Player::getCleavePercent(bool useCharges) const {
-	int32_t result = cleavePercent;
-	for (const auto &item : getEquippedItems()) {
-		const ItemType &it = Item::items[item->getID()];
-		if (!it.abilities) {
-			continue;
-		}
-
-		const int32_t &cleave_percent = it.abilities->cleavePercent;
-		if (cleave_percent != 0) {
-			result += cleave_percent;
-			const uint16_t charges = item->getCharges();
-			if (useCharges && charges != 0) {
-				g_game().transformItem(item, item->getID(), charges - 1);
-			}
-		}
-	}
-
-	return result;
+	return cleavePercent + sumWornBonus(inventory, useCharges, [](const Abilities &abilities) {
+			   return abilities.cleavePercent;
+		   });
 }
 
 void Player::updateInventoryWeight() {
@@ -1186,7 +1234,6 @@ void Player::addSkillAdvance(skills_t skill, uint64_t count) {
 		return;
 	}
 
-	g_events().eventPlayerOnGainSkillTries(static_self_cast<Player>(), skill, count);
 	g_callbacks().executeCallback(EventCallback_t::playerOnGainSkillTries, getPlayer(), skill, std::ref(count));
 	count = limitGain(count, skills[skill].tries);
 	if (count == 0) {
@@ -1775,9 +1822,9 @@ void Player::updateSupplyTracker(const std::shared_ptr<Item> &item) {
 	g_callbacks().executeCallback(EventCallback_t::playerOnRemoveCount, getPlayer(), item);
 }
 
-void Player::updateImpactTracker(CombatType_t type, int32_t amount) const {
+void Player::updateImpactTracker(CombatType_t primaryType, int32_t primaryAmount, CombatType_t secondaryType, int32_t secondaryAmount) const {
 	if (client) {
-		client->sendUpdateImpactTracker(type, amount);
+		client->sendUpdateImpactTracker(primaryType, primaryAmount, secondaryType, secondaryAmount);
 	}
 }
 
@@ -2294,8 +2341,11 @@ void Player::sendPing() {
 		setAttackedCreature(nullptr);
 	}
 
-	if (noPongTime >= 60000 && shouldForceLogout) {
-		if (canLogout() && g_creatureEvents().playerLogout(static_self_cast<Player>())) {
+	// Checked again on each call, because a fight or the tile can hold the player now and not later.
+	constexpr int64_t pingTimeout = 60000;
+	if (noPongTime >= pingTimeout && timeNow >= m_nextTimeoutLogout && canLogout()) {
+		std::string refusedBy;
+		if (g_creatureEvents().playerLogout(static_self_cast<Player>(), &refusedBy)) {
 			g_logger().info("Player {} has been kicked due to ping timeout. (has client: {})", getName(), client != nullptr);
 			if (client) {
 				client->logout(true, true);
@@ -2303,7 +2353,9 @@ void Player::sendPing() {
 				g_game().removeCreature(static_self_cast<Player>(), true);
 			}
 		} else {
-			shouldForceLogout = false;
+			// A script refused. Its events can have side effects, so they do not run again on each call.
+			m_nextTimeoutLogout = timeNow + pingTimeout;
+			g_logger().warn("Player {} lost the connection, but the logout event '{}' did not return true, so the player stays online. Next try in {} seconds.", getName(), refusedBy, pingTimeout / 1000);
 		}
 	}
 }
@@ -2850,8 +2902,6 @@ void Player::onChangeZone(ZoneType_t zone) {
 	wheel().sendGiftOfLifeCooldown();
 	g_game().updateCreatureWalkthrough(static_self_cast<Player>());
 	sendIcons();
-	g_events().eventPlayerOnChangeZone(static_self_cast<Player>(), zone);
-
 	g_callbacks().executeCallback(EventCallback_t::playerOnChangeZone, getPlayer(), zone);
 }
 
@@ -3509,7 +3559,6 @@ void Player::addManaSpent(uint64_t amount) {
 		return;
 	}
 
-	g_events().eventPlayerOnGainSkillTries(static_self_cast<Player>(), SKILL_MAGLEVEL, amount);
 	g_callbacks().executeCallback(EventCallback_t::playerOnGainSkillTries, getPlayer(), SKILL_MAGLEVEL, std::ref(amount));
 	amount = limitGain(amount, manaSpent);
 	if (amount == 0) {
@@ -3569,8 +3618,7 @@ void Player::addExperience(const std::shared_ptr<Creature> &target, uint64_t exp
 	}
 
 	g_callbacks().executeCallback<EventCallback_t::playerOnGainExperience>(getPlayer(), target, std::ref(exp), std::ref(rawExp));
-
-	g_events().eventPlayerOnGainExperience(static_self_cast<Player>(), target, exp, rawExp);
+	g_callbacks().executeCallback(EventCallback_t::playerOnCalculateExperience, getPlayer(), target, std::ref(exp), std::ref(rawExp));
 	if (exp == 0) {
 		return;
 	}
@@ -3705,7 +3753,6 @@ void Player::removeExperience(uint64_t exp, bool sendText /* = false*/) {
 		return;
 	}
 
-	g_events().eventPlayerOnLoseExperience(static_self_cast<Player>(), exp);
 	g_callbacks().executeCallback(EventCallback_t::playerOnLoseExperience, getPlayer(), std::ref(exp));
 	// The script can ask for more than the player has.
 	exp = std::min(exp, experience);
@@ -4075,7 +4122,6 @@ void Player::death(const std::shared_ptr<Creature> &lastHitCreature) {
 		auto expLoss = static_cast<uint64_t>(std::ceil(experience * deathLossPercent));
 		g_logger().debug("[{}] - experience lost {}", __FUNCTION__, expLoss);
 
-		g_events().eventPlayerOnLoseExperience(static_self_cast<Player>(), expLoss);
 		g_callbacks().executeCallback(EventCallback_t::playerOnLoseExperience, getPlayer(), std::ref(expLoss));
 		// The script can ask for more than the player has.
 		expLoss = std::min(expLoss, experience);
@@ -4220,6 +4266,8 @@ void Player::death(const std::shared_ptr<Creature> &lastHitCreature) {
 
 bool Player::spawn() {
 	setDead(false);
+	// The pongs are not read on the death screen, so that time does not count as a lost connection.
+	receivePing();
 
 	const Position &pos = getLoginPosition();
 
@@ -4462,7 +4510,11 @@ void Player::addList() {
 
 void Player::removePlayer(bool displayEffect, bool forced /*= true*/) {
 	setAttackedCreature(nullptr);
-	g_creatureEvents().playerLogout(static_self_cast<Player>());
+	// The client runs the logout events itself when it can still refuse the removal.
+	// No id means that the player was never placed, so it never logged in.
+	if (getID() != 0 && (!client || forced || isRemoved())) {
+		g_creatureEvents().playerLogout(static_self_cast<Player>());
+	}
 	if (client) {
 		client->logout(displayEffect, forced);
 	} else {
@@ -5967,20 +6019,8 @@ std::unordered_map<std::pair<uint16_t, uint8_t>, double, PairHash, PairEqual> Pl
 }
 
 std::vector<std::shared_ptr<Item>> Player::getEquippedItems() const {
-	static const std::vector valid_slots {
-		CONST_SLOT_HEAD,
-		CONST_SLOT_NECKLACE,
-		CONST_SLOT_BACKPACK,
-		CONST_SLOT_ARMOR,
-		CONST_SLOT_RIGHT,
-		CONST_SLOT_LEFT,
-		CONST_SLOT_LEGS,
-		CONST_SLOT_FEET,
-		CONST_SLOT_RING,
-	};
-
 	std::vector<std::shared_ptr<Item>> valid_items;
-	for (const auto &slot : valid_slots) {
+	for (const auto &slot : wornSlots) {
 		const auto &item = inventory[slot];
 		if (!item) {
 			continue;
@@ -6515,7 +6555,7 @@ bool Player::onKilledPlayerFrag(const std::shared_ptr<Player> &target, bool last
 						break;
 					}
 				}
-			} else if (target->getSkull() == SKULL_NONE && !isInWar(target)) {
+			} else if (target->getSkull() == SKULL_NONE && !isInWar(target) && g_game().getWorldType() != WORLD_TYPE_PVP_ENFORCED) {
 				unjustified = true;
 				addUnjustifiedDead(target, weight);
 			}
@@ -6872,7 +6912,7 @@ void Player::setFamiliarLooktype(uint16_t familiarLooktype) {
 }
 
 bool Player::canLogout() {
-	if (isConnecting) {
+	if (m_pendingConnectTask != 0) {
 		return false;
 	}
 
@@ -7528,23 +7568,9 @@ int32_t Player::getPerfectShotDamage(uint8_t range, bool useCharges) const {
 
 	result += static_cast<int32_t>(std::lround(weaponProficiency().getPerfectShotBonus(range)));
 
-	for (const auto &item : getEquippedItems()) {
-		const ItemType &itemType = Item::items[item->getID()];
-		if (!itemType.abilities || itemType.abilities->perfectShotRange == 0 || itemType.abilities->perfectShotDamage == 0) {
-			continue;
-		}
-		uint8_t perfectShotRange = itemType.abilities->perfectShotRange;
-
-		if (perfectShotRange == range) {
-			result += itemType.abilities->perfectShotDamage;
-			const uint16_t charges = item->getCharges();
-			if (useCharges && charges != 0) {
-				g_game().transformItem(item, item->getID(), charges - 1);
-			}
-		}
-	}
-
-	return result;
+	return result + sumWornBonus(inventory, useCharges, [range](const Abilities &abilities) {
+			   return range != 0 && abilities.perfectShotRange == range ? abilities.perfectShotDamage : 0;
+		   });
 }
 
 void Player::setPerfectShotDamage(uint8_t range, int32_t damage) {
@@ -8130,7 +8156,6 @@ bool Player::addOfflineTrainingTries(skills_t skill, uint64_t tries) {
 		oldSkillValue = magLevel;
 		oldPercentToNextLevel = static_cast<long double>(manaSpent * 100) / nextReqMana;
 
-		g_events().eventPlayerOnGainSkillTries(static_self_cast<Player>(), SKILL_MAGLEVEL, tries);
 		g_callbacks().executeCallback(EventCallback_t::playerOnGainSkillTries, getPlayer(), SKILL_MAGLEVEL, std::ref(tries));
 		tries = limitGain(tries, manaSpent);
 
@@ -8187,7 +8212,6 @@ bool Player::addOfflineTrainingTries(skills_t skill, uint64_t tries) {
 		oldSkillValue = skills[skill].level;
 		oldPercentToNextLevel = static_cast<long double>(skills[skill].tries * 100) / nextReqTries;
 
-		g_events().eventPlayerOnGainSkillTries(static_self_cast<Player>(), skill, tries);
 		g_callbacks().executeCallback(EventCallback_t::playerOnGainSkillTries, getPlayer(), skill, std::ref(tries));
 		tries = limitGain(tries, skills[skill].tries);
 		uint32_t currSkillLevel = skills[skill].level;
@@ -8648,6 +8672,10 @@ void Player::onThink(uint32_t interval) {
 	cyclopedia().sendDiscoveryEffects();
 
 	sendPing();
+	if (isRemoved()) {
+		// The ping timeout logged the player out, and the idle check below would run the logout events again.
+		return;
+	}
 
 	MessageBufferTicks += interval;
 	if (MessageBufferTicks >= 1500) {
@@ -11229,56 +11257,49 @@ void Player::forgeFuseItems(ForgeAction_t actionType, uint16_t firstItemId, uint
 		return;
 	}
 
+	if (!canFuseForgeItems(firstForgingItem, secondForgingItem, convergence)) {
+		g_logger().error("[{}] Player {} tried to fuse items {} and {} of tier {}, convergence: {}", __FUNCTION__, getName(), firstItemId, secondItemId, tier, convergence);
+		sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
+		return;
+	}
+
 	// Pre-validate all resources before mutating player inventory.
-	// All parameters (convergence, success, bonus, coreCount, tier) are already
-	// known, so we can compute expected costs and abort before removing anything.
+	// The full cost is required whatever the roll was: a bonus only changes what is
+	// spent, and the answer to the request must not depend on a roll the player can repeat.
 	{
 		const auto configKey = convergence ? FORGE_CONVERGENCE_FUSION_DUST_COST : FORGE_FUSION_DUST_COST;
 		const auto dustCost = static_cast<uint64_t>(g_configManager().getNumber(configKey));
 
-		// Dust check: convergence always spends dust; success skips only on bonus 1.
-		if ((convergence || !success || bonus != 1) && getForgeDusts() < dustCost) {
+		if (getForgeDusts() < dustCost) {
 			g_logger().error("[{}] Not enough dust to forge for player {}", __FUNCTION__, getName());
 			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
 			return;
 		}
 
-		// Core check: convergence needs no cores; success skips on bonus 2.
-		if (!convergence && (!success || bonus != 2) && coreCount != 0
-		    && !hasItemCountById(ITEM_FORGE_CORE, coreCount, true)) {
+		// Convergence needs no cores.
+		if (!convergence && !hasItemCountById(ITEM_FORGE_CORE, coreCount, true)) {
 			g_logger().error("[{}] Not enough forge cores for player {}", __FUNCTION__, getName());
 			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
 			return;
 		}
 
-		// Gold check: only skipped when success && bonus == 3.
-		if (convergence || !success || bonus != 3) {
-			bool hasMatchingClassification = false;
-			uint64_t preGoldCost = 0;
-			for (const auto* itemClassification : g_game().getItemsClassifications()) {
-				if (!itemClassification || itemClassification->id != firstForgingItem->getClassification()) {
-					continue;
-				}
-				hasMatchingClassification = true;
-				if (!itemClassification->tiers.contains(tier + 1)) {
-					g_logger().error("[{}] Tier {} not found in classification {} for player {}", __FUNCTION__, tier + 1, itemClassification->id, getName());
-					sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
-					return;
-				}
-				const auto &tierPrices = itemClassification->tiers.at(tier + 1);
-				preGoldCost = convergence ? tierPrices.convergenceFusionPrice : tierPrices.regularPrice;
-				break;
-			}
-			if (!hasMatchingClassification) {
-				g_logger().error("[{}] Failed to find classification {} for player {}", __FUNCTION__, firstForgingItem->getClassification(), getName());
-				sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
-				return;
-			}
-			if (getMoney() + getBankBalance() < preGoldCost) {
-				g_logger().error("[{}] Not enough money to forge for player {}", __FUNCTION__, getName());
-				sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
-				return;
-			}
+		const auto* itemClassification = g_game().getItemsClassification(firstForgingItem->getClassification(), false);
+		if (!itemClassification) {
+			g_logger().error("[{}] Failed to find classification {} for player {}", __FUNCTION__, firstForgingItem->getClassification(), getName());
+			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
+			return;
+		}
+		const auto tierPrices = itemClassification->tiers.find(tier + 1);
+		if (tierPrices == itemClassification->tiers.end()) {
+			g_logger().error("[{}] Tier {} not found in classification {} for player {}", __FUNCTION__, tier + 1, itemClassification->id, getName());
+			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
+			return;
+		}
+		const auto goldCost = convergence ? tierPrices->second.convergenceFusionPrice : tierPrices->second.regularPrice;
+		if (getMoney() + getBankBalance() < goldCost) {
+			g_logger().error("[{}] Not enough money to forge for player {}", __FUNCTION__, getName());
+			sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
+			return;
 		}
 	}
 
@@ -11527,6 +11548,11 @@ void Player::forgeTransferItemTier(ForgeAction_t actionType, uint16_t donorItemI
 	const auto &receiveItem = getForgeItemFromId(receiveItemId, 0, donorItem);
 	if (!receiveItem) {
 		g_logger().error("[Log 2] Player with name {} failed to transfer item with id {}", getName(), receiveItemId);
+		sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
+		return;
+	}
+	if (convergence && donorItem->getClassification() != FORGE_CONVERGENCE_CLASSIFICATION) {
+		g_logger().error("[{}] Player {} tried a convergence transfer with item classification {}", __FUNCTION__, getName(), donorItem->getClassification());
 		sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
 		return;
 	}
@@ -13146,10 +13172,6 @@ bool Player::isFirstOnStack() const {
 
 	if (bottomPlayer->isInGhostMode()) {
 		return true;
-	}
-
-	if (hasCondition(CONDITION_SPELLCOOLDOWN)) {
-		return false;
 	}
 
 	return this == bottomPlayer.get();

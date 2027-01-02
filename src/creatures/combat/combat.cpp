@@ -36,12 +36,21 @@
 #include "items/weapons/weapons.hpp"
 #include "lib/metrics/metrics.hpp"
 #include "lua/callbacks/events_callbacks.hpp"
-#include "lua/creature/events.hpp"
 #include "map/spectators.hpp"
 #include "creatures/players/player.hpp"
 #include "creatures/players/components/wheel/wheel_definitions.hpp"
 
 namespace {
+	// Healing is positive and any other damage is negative; the primary type decides for both values.
+	void alignDamageSigns(CombatDamage &damage) {
+		damage.primary.value = std::abs(damage.primary.value);
+		damage.secondary.value = std::abs(damage.secondary.value);
+		if (damage.primary.type != COMBAT_HEALING) {
+			damage.primary.value = -damage.primary.value;
+			damage.secondary.value = -damage.secondary.value;
+		}
+	}
+
 	std::shared_ptr<Player> getExpertPvpActorPlayer(const std::shared_ptr<Creature> &actor) {
 		if (!actor) {
 			return nullptr;
@@ -320,6 +329,7 @@ CombatDamage Combat::getCombatDamage(const std::shared_ptr<Creature> &creature, 
 				wheelSpell->getCombatDataAugment(casterPlayer, damage);
 			}
 			casterPlayer->weaponProficiency().applySpellAugment(damage, wheelSpell->getSpellId());
+			damage.augmentableShare = casterPlayer->getAugmentableShare(damage);
 		}
 	}
 
@@ -452,11 +462,7 @@ ReturnValue Combat::canDoCombat(const std::shared_ptr<Creature> &caster, const s
 			}
 		}
 	}
-	ReturnValue ret = g_events().eventCreatureOnAreaCombat(caster, tile, aggressive);
-	if (ret == RETURNVALUE_NOERROR) {
-		ret = g_callbacks().dispatchReturnValue(EventCallback_t::creatureOnAreaCombat, caster, tile, aggressive);
-	}
-	return ret;
+	return g_callbacks().dispatchReturnValue(EventCallback_t::creatureOnAreaCombat, caster, tile, aggressive);
 }
 
 bool Combat::isInPvpZone(const std::shared_ptr<Creature> &attacker, const std::shared_ptr<Creature> &target) {
@@ -488,6 +494,10 @@ ReturnValue Combat::canDoCombat(const std::shared_ptr<Creature> &attacker, const
 	const auto &targetPlayer = target ? target->getPlayer() : nullptr;
 	if (target) {
 		const std::shared_ptr<Tile> &tile = target->getTile();
+		if (!tile) {
+			// The target is not in the world. A script can get an offline player.
+			return RETURNVALUE_NOTPOSSIBLE;
+		}
 		if (tile->hasProperty(CONST_PROP_BLOCKPROJECTILE)) {
 			return RETURNVALUE_NOTENOUGHROOM;
 		}
@@ -598,11 +608,7 @@ ReturnValue Combat::canDoCombat(const std::shared_ptr<Creature> &attacker, const
 			}
 		}
 	}
-	ReturnValue ret = g_events().eventCreatureOnTargetCombat(attacker, target);
-	if (ret == RETURNVALUE_NOERROR) {
-		ret = g_callbacks().dispatchReturnValue(EventCallback_t::creatureOnTargetCombat, attacker, target);
-	}
-	return ret;
+	return g_callbacks().dispatchReturnValue(EventCallback_t::creatureOnTargetCombat, attacker, target);
 }
 
 void Combat::setPlayerCombatValues(formulaType_t newFormulaType, double newMina, double newMinb, double newMaxa, double newMaxb) {
@@ -877,7 +883,7 @@ void Combat::CombatHealthFunc(const std::shared_ptr<Creature> &caster, const std
 	if (attackerPlayer) {
 		const auto &item = attackerPlayer->getWeapon();
 		damage = applyImbuementElementalDamage(attackerPlayer, item, damage);
-		g_events().eventPlayerOnCombat(attackerPlayer, target, item, damage);
+		alignDamageSigns(damage);
 		g_callbacks().executeCallback(EventCallback_t::playerOnCombat, attackerPlayer, target, item, std::ref(damage));
 
 		if (targetPlayer && targetPlayer->getSkull() != SKULL_BLACK) {
@@ -1427,13 +1433,13 @@ void Combat::setupChain(const std::shared_ptr<Weapon> &weapon) {
 	auto area = std::make_unique<AreaCombat>();
 	area->setupArea(areaList, 7);
 	setArea(area);
-	g_logger().trace("Weapon: {}, element type: {}", Item::items[weapon->getID()].name, weapon->params.combatType);
-	setParam(COMBAT_PARAM_TYPE, weapon->params.combatType);
+	g_logger().trace("Weapon: {}, element type: {}", Item::items[weapon->getID()].name, weapon->getCombatType());
+	setParam(COMBAT_PARAM_TYPE, weapon->getCombatType());
 	if (weaponType != WEAPON_WAND) {
 		setParam(COMBAT_PARAM_BLOCKARMOR, true);
 	}
 
-	weapon->params.chainCallback = std::make_unique<ChainCallback>();
+	weapon->enableChain();
 
 	auto setCommonValues = [this, weapon](double formula, SoundEffect_t impactSound, uint32_t effect) {
 		double weaponSkillFormula = weapon->getChainSkillValue();
@@ -1595,6 +1601,13 @@ bool Combat::doCombat(const std::shared_ptr<Creature> &caster, const std::shared
 }
 
 bool Combat::doCombat(const std::shared_ptr<Creature> &caster, const Position &position, ElementalSpellCastSnapshot elementalSpellCast, uint32_t instantSpellCastToken) const {
+	// An area spell around a player who is not the first on the stack is refused here, so that its script answers false and it is not paid.
+	if (const auto &player = caster ? caster->getPlayer() : nullptr; player && area && !instantSpellName.empty() && g_game().getWorldType() == WORLD_TYPE_NO_PVP && position == player->getPosition() && !player->isFirstOnStack()) {
+		player->sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
+		player->sendMagicEffect(position, CONST_ME_POFF);
+		return false;
+	}
+
 	bool result = true;
 	if (caster != nullptr && params.chainCallback) {
 		result = doCombatChain(caster, caster, params.aggressive, elementalSpellCast);
@@ -2206,7 +2219,10 @@ void Combat::doCombatDefault(const std::shared_ptr<Creature> &caster, const std:
 		auto spectators = Spectators().find<Player>(target->getPosition(), true);
 
 		CombatNullFunc(caster, target, params, nullptr);
-		combatTileEffects(spectators.data(), caster, target->getTile(), params);
+		// A player from Game.getOfflinePlayer has no tile.
+		if (const auto &tile = target->getTile()) {
+			combatTileEffects(spectators.data(), caster, tile, params);
+		}
 
 		if (params.targetCallback) {
 			params.targetCallback->onTargetCombat(caster, target);

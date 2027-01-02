@@ -2,6 +2,14 @@
 
 The global Git, commit, PR, C++ header, exception, and documentation policies apply. This file only records Canary-specific gates.
 
+## Reviewing Changes
+
+- When asked to review or self-review a change, also read `.agents/docs/self-review-rules.md`.
+
+## World map
+
+- Before you read, edit or review `data-otservbr-global/world/map`, read `.agents/skills/world-map/SKILL.md`.
+
 ## Recurring Defect Prevention
 
 - For a reusable defect, inspect analogous paths by behavior and ownership, fix confirmed siblings atomically, and keep the audit proportional; do not turn a one-off into a speculative refactor.
@@ -17,6 +25,11 @@ The global Git, commit, PR, C++ header, exception, and documentation policies ap
 - Combat transformations must read and write the matching damage component; never use a primary amount to calculate a secondary result or overwrite an already computed primary result. Validate unequal components, secondary-only effects, and both components together.
 - Validate player-entered money as finite, positive, integral, and within the accepted range before monetary bindings or mutations. Exercise rejected values and successful operations; preserve explicitly supported nonnumeric commands such as `all`.
 - Game Store offer IDs must match the advertised registered item, mount, or outfit, and quantity fields must match the purchase handler's `count` or `charges` contract. Validate the real catalog through delivery helpers against the relevant registrations; XML absence alone does not prove an asset-backed item invalid.
+
+## Server self tests
+
+- A change in the behavior of a system that has a suite in `data/selftest/suites` updates that suite. Read `docs/development/self-tests.md`.
+- A new feature or a bug fix also adds a self test when only a running server shows its effect and no other automated test covers it. Cover the real case that a player or a script meets, and see the test fail without the change. When a self test cannot cover it, say why in the pull request.
 
 ## Deferred Callback Lifetime Safety
 

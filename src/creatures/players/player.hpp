@@ -885,6 +885,7 @@ public:
 	 * @return A uint16_t representing the computed base damage/heal value for the player's current level.
 	 */
 	uint16_t calculateFlatDamageHealing() const;
+	[[nodiscard]] double getAugmentableShare(const CombatDamage &damage) const;
 	FlatDamageHealing::Stats getFlatDamageHealingStats() const;
 	uint16_t attackTotal(uint16_t flatBonus, uint16_t equipment, uint16_t skill) const;
 	uint16_t attackRawTotal(uint16_t flatBonus, uint16_t equipment, uint16_t skill) const;
@@ -1321,7 +1322,7 @@ public:
 
 	void sendLootStats(const std::shared_ptr<Item> &item, uint8_t count);
 	void updateSupplyTracker(const std::shared_ptr<Item> &item);
-	void updateImpactTracker(CombatType_t type, int32_t amount) const;
+	void updateImpactTracker(CombatType_t primaryType, int32_t primaryAmount, CombatType_t secondaryType = COMBAT_NONE, int32_t secondaryAmount = 0) const;
 
 	void updateInputAnalyzer(CombatType_t type, int32_t amount, const std::string &target) const;
 
@@ -1831,6 +1832,7 @@ private:
 	int64_t lastUIInteraction = 0;
 	int64_t lastPing;
 	int64_t lastPong;
+	int64_t m_nextTimeoutLogout = 0;
 	int64_t nextAction = 0;
 	int64_t nextPotionAction = 0;
 	int64_t nextNecklaceAction = 0;
@@ -1957,7 +1959,8 @@ private:
 	bool pzLocked = false;
 	int64_t pzLockOnlyUntil = 0;
 	uint64_t pzLockEventId = 0;
-	bool isConnecting = false;
+	// Task of the client that will take this player, or zero. It holds the logout.
+	uint32_t m_pendingConnectTask = 0;
 	bool addAttackSkillPoint = false;
 	bool inventoryAbilities[CONST_SLOT_LAST + 1] = {};
 	bool quickLootFallbackToMainContainer = false;
@@ -1973,7 +1976,6 @@ private:
 	mutable int64_t m_lastImbuementTrackerUpdate = 0;
 	mutable bool m_hasPendingImbuementTrackerUpdate = false;
 	mutable uint64_t m_pendingImbuementTrackerEventId = 0;
-	bool shouldForceLogout = true;
 	bool connProtected = false;
 
 	// Hazard system
@@ -2032,6 +2034,7 @@ private:
 	friend class IOLoginData;
 	friend class ProtocolGame;
 	friend class SkillAdvanceGameEventTest;
+	friend class PingTimeoutTest;
 	friend class MoveEvent;
 	friend class BedItem;
 	friend class PlayerWheel;

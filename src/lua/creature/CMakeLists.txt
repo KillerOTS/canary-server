@@ -1,8 +1,8 @@
 target_sources(
     ${CORE_TARGET_NAME}
     PRIVATE actions.cpp
+            creature_event_subscriptions.cpp
             creatureevent.cpp
-            events.cpp
             movement.cpp
             talkaction.cpp
 )

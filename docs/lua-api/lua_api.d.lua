@@ -686,6 +686,11 @@ function CreatureEvent:type(callback) end
 ---@class EventCallback
 EventCallback = {}
 
+---@overload fun(self: EventCallback): number
+---@param value number
+---@return boolean
+function EventCallback:priority(value) end
+
 ---@param ... any
 ---@return boolean
 function EventCallback.register(...) end
@@ -981,6 +986,9 @@ function Game.makeFiendishMonster(monsterId) end
 
 ---@return boolean
 function Game.processCyclopediaAndBazaarServerSave() end
+
+---@return boolean false when the database query fails; the players then keep their wars
+function Game.refreshGuildWars() end
 
 ---@param id number
 ---@param name string
@@ -3221,7 +3229,7 @@ function Player:avatarTimer(value) end
 ---@return number
 function Player:calculateFlatDamageHealing() end
 
----@param spell any
+---@param spell Spell
 ---@return boolean|nil
 function Player:canCast(spell) end
 

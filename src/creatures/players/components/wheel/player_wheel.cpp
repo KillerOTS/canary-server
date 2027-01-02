@@ -1007,45 +1007,6 @@ int PlayerWheel::getSpellAdditionalDuration(const std::string &spellName) const 
 	return 0;
 }
 
-bool PlayerWheel::handleTwinBurstsCooldown(const std::shared_ptr<Player> &player, const std::string &spellName, int spellCooldown, float rateCooldown) const {
-	// Map of spell pairs for Twin Bursts
-	static const std::unordered_map<std::string, std::string> spellPairs = {
-		{ "Terra Burst", "Ice Burst" },
-		{ "Ice Burst", "Terra Burst" }
-	};
-
-	auto it = spellPairs.find(spellName);
-	if (it != spellPairs.end()) {
-		const auto &spell = g_spells().getSpellByName(it->second);
-		if (spell) {
-			const auto spellId = spell->getSpellId();
-			const auto &condition = Condition::create(CONDITION_SPELLCOOLDOWN, { .source = CONDITIONID_DEFAULT, .duration = static_cast<int32_t>(spellCooldown / rateCooldown), .subId = spellId });
-			return player->addCondition(condition);
-		}
-	}
-
-	return false;
-}
-
-bool PlayerWheel::handleBeamMasteryCooldown(const std::shared_ptr<Player> &player, const std::string &spellName, int spellCooldown, float rateCooldown) const {
-	static const std::unordered_map<std::string, std::string> spellPairs = {
-		{ "Great Death Beam", "Great Energy Beam" },
-		{ "Great Energy Beam", "Great Death Beam" }
-	};
-
-	auto it = spellPairs.find(spellName);
-	if (it != spellPairs.end()) {
-		const auto &spell = g_spells().getSpellByName(it->second);
-		if (spell) {
-			const auto spellId = spell->getSpellId();
-			const auto &condition = Condition::create(CONDITION_SPELLCOOLDOWN, { .source = CONDITIONID_DEFAULT, .duration = static_cast<int32_t>(spellCooldown / rateCooldown), .subId = spellId });
-			return player->addCondition(condition);
-		}
-	}
-
-	return false;
-}
-
 void PlayerWheel::addPromotionScrolls(NetworkMessage &msg) const {
 	msg.add<uint16_t>(m_unlockedScrolls.size());
 	for (const auto &[itemId, name, extraPoints] : m_unlockedScrolls) {
@@ -3564,9 +3525,9 @@ std::shared_ptr<Spell> PlayerWheel::getCombatDataSpell(CombatDamage &damage) {
 		if (spell->getWheelOfDestinyUpgraded()) {
 			damage.criticalDamage += spell->getWheelOfDestinyBoost(WheelSpellBoost_t::CRITICAL_DAMAGE, spellGrade) * 100;
 			damage.criticalChance += spell->getWheelOfDestinyBoost(WheelSpellBoost_t::CRITICAL_CHANCE, spellGrade);
-			damage.damageMultiplier += spell->getWheelOfDestinyBoost(WheelSpellBoost_t::DAMAGE, spellGrade);
+			damage.baseDamageAugment += spell->getWheelOfDestinyBoost(WheelSpellBoost_t::DAMAGE, spellGrade);
 			damage.damageReductionMultiplier += spell->getWheelOfDestinyBoost(WheelSpellBoost_t::DAMAGE_REDUCTION, spellGrade);
-			damage.healingMultiplier += spell->getWheelOfDestinyBoost(WheelSpellBoost_t::HEAL, spellGrade);
+			damage.baseHealingAugment += spell->getWheelOfDestinyBoost(WheelSpellBoost_t::HEAL, spellGrade);
 			damage.manaLeech += spell->getWheelOfDestinyBoost(WheelSpellBoost_t::MANA_LEECH, spellGrade);
 			damage.manaLeechChance += spell->getWheelOfDestinyBoost(WheelSpellBoost_t::MANA_LEECH_CHANCE, spellGrade);
 			damage.lifeLeech += spell->getWheelOfDestinyBoost(WheelSpellBoost_t::LIFE_LEECH, spellGrade);
@@ -3575,9 +3536,9 @@ std::shared_ptr<Spell> PlayerWheel::getCombatDataSpell(CombatDamage &damage) {
 
 		damage.criticalDamage += (getSpellBonus(spellName, WheelSpellBoost_t::CRITICAL_DAMAGE) * 100);
 		damage.criticalChance += getSpellBonus(spellName, WheelSpellBoost_t::CRITICAL_CHANCE);
-		damage.damageMultiplier += getSpellBonus(spellName, WheelSpellBoost_t::DAMAGE);
+		damage.baseDamageAugment += getSpellBonus(spellName, WheelSpellBoost_t::DAMAGE);
 		damage.damageReductionMultiplier += getSpellBonus(spellName, WheelSpellBoost_t::DAMAGE_REDUCTION);
-		damage.healingMultiplier += getSpellBonus(spellName, WheelSpellBoost_t::HEAL);
+		damage.baseHealingAugment += getSpellBonus(spellName, WheelSpellBoost_t::HEAL);
 		damage.manaLeech += getSpellBonus(spellName, WheelSpellBoost_t::MANA_LEECH);
 		damage.manaLeechChance += getSpellBonus(spellName, WheelSpellBoost_t::MANA_LEECH_CHANCE);
 		damage.lifeLeech += getSpellBonus(spellName, WheelSpellBoost_t::LIFE_LEECH);
@@ -4115,9 +4076,9 @@ float PlayerWheel::calculateMitigation() const {
 	const auto &shield = m_player.inventory[CONST_SLOT_RIGHT];
 	if (shield) {
 		if (shield->isSpellBook() || shield->isQuiver()) {
-			distanceFactor = m_player.vocation->mitigationSecondaryShield;
+			distanceFactor = m_player.vocation->getFactors().secondaryShield;
 		} else {
-			shieldFactor = m_player.vocation->mitigationPrimaryShield;
+			shieldFactor = m_player.vocation->getFactors().primaryShield;
 		}
 		defenseValue = shield->getDefense();
 	}
@@ -4125,17 +4086,17 @@ float PlayerWheel::calculateMitigation() const {
 	const auto &weapon = m_player.inventory[CONST_SLOT_LEFT];
 	if (weapon) {
 		if (weapon->getAmmoType() == AMMO_BOLT || weapon->getAmmoType() == AMMO_ARROW) {
-			distanceFactor = m_player.vocation->mitigationSecondaryShield;
+			distanceFactor = m_player.vocation->getFactors().secondaryShield;
 		} else if (weapon->getSlotPosition() & SLOTP_TWO_HAND) {
 			defenseValue = weapon->getDefense() + weapon->getExtraDefense();
-			shieldFactor = m_player.vocation->mitigationSecondaryShield;
+			shieldFactor = m_player.vocation->getFactors().secondaryShield;
 		} else {
 			defenseValue += weapon->getExtraDefense();
-			shieldFactor = m_player.vocation->mitigationPrimaryShield;
+			shieldFactor = m_player.vocation->getFactors().primaryShield;
 		}
 	}
 
-	float mitigation = std::ceil(((((skill * m_player.vocation->mitigationFactor) + (shieldFactor * static_cast<float>(defenseValue))) / 100.0f) * fightFactor * distanceFactor) * 100.0f) / 100.0f;
+	float mitigation = std::ceil(((((skill * m_player.vocation->getFactors().mitigation) + (shieldFactor * static_cast<float>(defenseValue))) / 100.0f) * fightFactor * distanceFactor) * 100.0f) / 100.0f;
 	mitigation += (mitigation * static_cast<float>(getMitigationMultiplier())) / 100.f;
 	return mitigation;
 }

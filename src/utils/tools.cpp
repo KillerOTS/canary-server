@@ -15,7 +15,6 @@
 #include "lua/lua_definitions.hpp"
 #include "utils/const.hpp"
 #include "config/configmanager.hpp"
-#include "game/movement/position.hpp"
 
 #include "absl/debugging/stacktrace.h"
 #include "absl/debugging/symbolize.h"
@@ -23,6 +22,7 @@
 
 #ifndef USE_PRECOMPILED_HEADERS
 	#include <array>
+	#include <charconv>
 	#include <cstddef>
 	#include <cstdint>
 	#include <span>
@@ -451,12 +451,27 @@ StringVector explodeString(const std::string &inString, const std::string &separ
 	return returnVector;
 }
 
-IntegerVector vectorAtoi(const StringVector &stringVector) {
-	IntegerVector returnVector;
-	for (const auto &string : stringVector) {
-		returnVector.push_back(std::stoi(string));
+std::optional<std::chrono::hh_mm_ss<std::chrono::seconds>> parseTimeOfDay(const std::string &text) {
+	constexpr std::array limits { 24, 60, 60 };
+	std::array<int32_t, limits.size()> values {};
+
+	auto parts = explodeString(text, ":");
+	for (size_t i = 0; i < parts.size(); ++i) {
+		if (i >= limits.size()) {
+			return std::nullopt;
+		}
+
+		auto &part = parts[i];
+		trimString(part);
+		const auto* last = part.data() + part.size();
+		const auto [end, error] = std::from_chars(part.data(), last, values[i]);
+		if (error != std::errc {} || end != last || values[i] < 0 || values[i] >= limits[i]) {
+			return std::nullopt;
+		}
 	}
-	return returnVector;
+
+	using namespace std::chrono;
+	return hh_mm_ss<seconds> { hours(values[0]) + minutes(values[1]) + seconds(values[2]) };
 }
 
 std::mt19937 &getRandomGenerator() {
@@ -562,121 +577,6 @@ BedItemPart_t getBedPart(const std::string_view string) {
 		return BED_BLANKET_PART;
 	}
 	return BED_NONE_PART;
-}
-
-Direction getDirection(const std::string &string) {
-	Direction direction = DIRECTION_NORTH;
-
-	if (string == "north" || string == "n" || string == "0") {
-		direction = DIRECTION_NORTH;
-	} else if (string == "east" || string == "e" || string == "1") {
-		direction = DIRECTION_EAST;
-	} else if (string == "south" || string == "s" || string == "2") {
-		direction = DIRECTION_SOUTH;
-	} else if (string == "west" || string == "w" || string == "3") {
-		direction = DIRECTION_WEST;
-	} else if (string == "southwest" || string == "south west" || string == "south-west" || string == "sw" || string == "4") {
-		direction = DIRECTION_SOUTHWEST;
-	} else if (string == "southeast" || string == "south east" || string == "south-east" || string == "se" || string == "5") {
-		direction = DIRECTION_SOUTHEAST;
-	} else if (string == "northwest" || string == "north west" || string == "north-west" || string == "nw" || string == "6") {
-		direction = DIRECTION_NORTHWEST;
-	} else if (string == "northeast" || string == "north east" || string == "north-east" || string == "ne" || string == "7") {
-		direction = DIRECTION_NORTHEAST;
-	}
-
-	return direction;
-}
-
-Position getNextPosition(Direction direction, Position pos) {
-	switch (direction) {
-		case DIRECTION_NORTH:
-			pos.y--;
-			break;
-
-		case DIRECTION_SOUTH:
-			pos.y++;
-			break;
-
-		case DIRECTION_WEST:
-			pos.x--;
-			break;
-
-		case DIRECTION_EAST:
-			pos.x++;
-			break;
-
-		case DIRECTION_SOUTHWEST:
-			pos.x--;
-			pos.y++;
-			break;
-
-		case DIRECTION_NORTHWEST:
-			pos.x--;
-			pos.y--;
-			break;
-
-		case DIRECTION_NORTHEAST:
-			pos.x++;
-			pos.y--;
-			break;
-
-		case DIRECTION_SOUTHEAST:
-			pos.x++;
-			pos.y++;
-			break;
-
-		default:
-			break;
-	}
-
-	return pos;
-}
-
-Direction getDirectionTo(const Position &from, const Position &to, bool exactDiagonalOnly /* =true*/) {
-	if (from == to) {
-		return DIRECTION_NONE;
-	}
-
-	const int_fast32_t dx = Position::getOffsetX(from, to);
-	const int_fast32_t dy = Position::getOffsetY(from, to);
-
-	if (exactDiagonalOnly) {
-		const int_fast32_t absDx = std::abs(dx);
-		const int_fast32_t absDy = std::abs(dy);
-
-		/*
-		 * Only consider diagonal if dx and dy are equal (exact diagonal).
-		 */
-		if (absDx > absDy) {
-			return dx < 0 ? DIRECTION_EAST : DIRECTION_WEST;
-		}
-		if (absDx < absDy) {
-			return dy > 0 ? DIRECTION_NORTH : DIRECTION_SOUTH;
-		}
-	}
-
-	if (dx < 0) {
-		if (dy < 0) {
-			return DIRECTION_SOUTHEAST;
-		}
-		if (dy > 0) {
-			return DIRECTION_NORTHEAST;
-		}
-		return DIRECTION_EAST;
-	}
-
-	if (dx > 0) {
-		if (dy < 0) {
-			return DIRECTION_SOUTHWEST;
-		}
-		if (dy > 0) {
-			return DIRECTION_NORTHWEST;
-		}
-		return DIRECTION_WEST;
-	}
-
-	return dy > 0 ? DIRECTION_NORTH : DIRECTION_SOUTH;
 }
 
 using MagicEffectNames = phmap::flat_hash_map<std::string, MagicEffectClasses>;
@@ -2333,19 +2233,4 @@ uint32_t getVocationIdFromClientId(uint32_t clientId) {
 
 	// Return fallback value if not found
 	return 0xFFFFFFFF;
-}
-
-Direction getPrimaryDirection(const Position &from, const Position &to) {
-	if (from == to) {
-		return DIRECTION_NONE;
-	}
-
-	int dx = to.x - from.x;
-	int dy = to.y - from.y;
-
-	// Determine whether horizontal or vertical movement is dominant
-	if (std::abs(dx) >= std::abs(dy)) {
-		return (dx > 0) ? DIRECTION_EAST : DIRECTION_WEST;
-	}
-	return (dy > 0) ? DIRECTION_SOUTH : DIRECTION_NORTH;
 }

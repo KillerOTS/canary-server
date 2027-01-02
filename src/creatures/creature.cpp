@@ -464,9 +464,9 @@ void Creature::checkSummonMove(const Position &newPos, bool teleportSummon) {
 			const auto &tile = getTile();
 			bool protectionZoneCheck = tile ? tile->hasFlag(TILESTATE_PROTECTIONZONE) : false;
 			// Check if any of our summons is out of range (+/- 0 floors or 15 tiles away)
-			bool checkSummonDist = Position::getDistanceZ(newPos, pos) > 0 || (std::max<int32_t>(Position::getDistanceX(newPos, pos), Position::getDistanceY(newPos, pos)) > 15);
+			bool checkSummonDist = Position::getDistanceZ(newPos, pos) > 0 || Position::getDiagonalDistance(newPos, pos) > 15;
 			// Check if any of our summons is out of range (+/- 2 floors or 30 tiles away)
-			bool checkRemoveDist = Position::getDistanceZ(newPos, pos) > 2 || (std::max<int32_t>(Position::getDistanceX(newPos, pos), Position::getDistanceY(newPos, pos)) > 30);
+			bool checkRemoveDist = Position::getDistanceZ(newPos, pos) > 2 || Position::getDiagonalDistance(newPos, pos) > 30;
 
 			if ((monster && monster->isFamiliar() && checkSummonDist) || (teleportSummon && !protectionZoneCheck && checkSummonDist)) {
 				const auto &creatureMaster = summon->getMaster();
@@ -688,13 +688,18 @@ void Creature::onDeath() {
 		}
 	}
 
+	// The frag step below is skipped after an unjustified last hit, so the same player keeps that answer.
+	if (!expertDeath && mostDamageCreature == lastHitCreature) {
+		mostDamageUnjustified = lastHitUnjustified;
+	}
+
 	for (const auto &killer : killers) {
 		if (thisMonster) {
 			killer->onKilledMonster(thisMonster);
 		} else if (thisPlayer) {
 			bool isResponsible = mostDamageCreature == killer || (mostDamageCreatureMaster && mostDamageCreatureMaster == killer);
 			if (!expertDeath && isResponsible && !lastHitUnjustified) {
-				killer->onKilledPlayer(thisPlayer, false);
+				mostDamageUnjustified = killer->onKilledPlayer(thisPlayer, false);
 			}
 
 			killer->removeAttacked(thisPlayer);
@@ -706,10 +711,7 @@ void Creature::onDeath() {
 	 */
 	if (mostDamageCreature && (mostDamageCreature != lastHitCreature || thisMonster) && mostDamageCreature != lastHitCreatureMaster) {
 		if (lastHitCreature != mostDamageCreatureMaster && (lastHitCreatureMaster == nullptr || mostDamageCreatureMaster != lastHitCreatureMaster)) {
-			const bool legacyUnjustified = mostDamageCreature->deprecatedOnKilledCreature(thisCreature, false);
-			if (!expertDeath) {
-				mostDamageUnjustified = legacyUnjustified;
-			}
+			mostDamageCreature->deprecatedOnKilledCreature(thisCreature, false);
 		}
 	}
 
@@ -1505,57 +1507,11 @@ void Creature::setNormalCreatureLight() {
 }
 
 bool Creature::registerCreatureEvent(const std::string &name) {
-	const auto &event = g_creatureEvents().getEventByName(name);
-	if (!event) {
-		return false;
-	}
-
-	CreatureEventType_t type = event->getEventType();
-	if (hasEventRegistered(type)) {
-		for (const auto &creatureEventPtr : eventsList) {
-			if (creatureEventPtr == event) {
-				return false;
-			}
-		}
-	} else {
-		scriptEventsBitField |= static_cast<uint32_t>(1) << type;
-	}
-
-	eventsList.emplace_back(event);
-	return true;
+	return m_eventSubscriptions.add(g_creatureEvents().getEventByName(name));
 }
 
 bool Creature::unregisterCreatureEvent(const std::string &name) {
-	const auto &event = g_creatureEvents().getEventByName(name);
-	if (!event) {
-		return false;
-	}
-
-	CreatureEventType_t type = event->getEventType();
-	if (!hasEventRegistered(type)) {
-		return false;
-	}
-
-	bool resetTypeBit = true;
-
-	auto it = eventsList.begin(), end = eventsList.end();
-	while (it != end) {
-		const auto curEvent = *it;
-		if (curEvent == event) {
-			it = eventsList.erase(it);
-			continue;
-		}
-
-		if (curEvent->getEventType() == type) {
-			resetTypeBit = false;
-		}
-		++it;
-	}
-
-	if (resetTypeBit) {
-		scriptEventsBitField &= ~(static_cast<uint32_t>(1) << type);
-	}
-	return true;
+	return m_eventSubscriptions.remove(g_creatureEvents().getEventByName(name));
 }
 
 std::shared_ptr<Cylinder> Creature::getParent() {
@@ -1585,24 +1541,8 @@ void Creature::setParent(std::weak_ptr<Cylinder> cylinder) {
 }
 
 // creature script events
-bool Creature::hasEventRegistered(CreatureEventType_t event) const {
-	return (0 != (scriptEventsBitField & (static_cast<uint32_t>(1) << event)));
-}
-
 CreatureEventList Creature::getCreatureEvents(CreatureEventType_t type) const {
-	CreatureEventList tmpEventList;
-
-	if (!hasEventRegistered(type)) {
-		return tmpEventList;
-	}
-
-	for (const auto &creatureEventPtr : eventsList) {
-		if (creatureEventPtr->getEventType() == type) {
-			tmpEventList.emplace_back(creatureEventPtr);
-		}
-	}
-
-	return tmpEventList;
+	return m_eventSubscriptions.select(type);
 }
 
 bool FrozenPathingConditionCall::isInRange(const Position &startPos, const Position &testPos, const FindPathParams &fpp) const {
@@ -1658,7 +1598,7 @@ bool FrozenPathingConditionCall::operator()(const Position &startPos, const Posi
 		return false;
 	}
 
-	int32_t testDist = std::max<int32_t>(Position::getDistanceX(targetPos, testPos), Position::getDistanceY(targetPos, testPos));
+	int32_t testDist = Position::getDiagonalDistance(targetPos, testPos);
 	if (fpp.maxTargetDist == 1) {
 		if (testDist < fpp.minTargetDist || testDist > fpp.maxTargetDist) {
 			return false;
@@ -1743,7 +1683,7 @@ bool Creature::isLostSummon() {
 		return false;
 	}
 	const Position &masterPosition = getMaster()->getPosition();
-	return std::max<int32_t>(Position::getDistanceX(getPosition(), masterPosition), Position::getDistanceY(getPosition(), masterPosition)) > 30;
+	return Position::getDiagonalDistance(getPosition(), masterPosition) > 30;
 }
 
 void Creature::handleLostSummon(bool teleportSummons) {

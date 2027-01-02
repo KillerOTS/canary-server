@@ -25,7 +25,6 @@
 #include "io/iobestiary.hpp"
 #include "items/item.hpp"
 #include "lua/callbacks/events_callbacks.hpp"
-#include "lua/creature/events.hpp"
 #include "lua/creature/talkaction.hpp"
 #include "lua/functions/creatures/npc/npc_type_functions.hpp"
 #include "lua/functions/events/event_callback_functions.hpp"
@@ -247,6 +246,7 @@ void GameFunctions::init(lua_State* L) {
 	Lua::registerMethod(L, "Game", "getClientVersion", GameFunctions::luaGameGetClientVersion);
 
 	Lua::registerMethod(L, "Game", "reload", GameFunctions::luaGameReload);
+	Lua::registerMethod(L, "Game", "refreshGuildWars", GameFunctions::luaGameRefreshGuildWars);
 
 	Lua::registerMethod(L, "Game", "hasDistanceEffect", GameFunctions::luaGameHasDistanceEffect);
 	Lua::registerMethod(L, "Game", "hasEffect", GameFunctions::luaGameHasEffect);
@@ -975,6 +975,18 @@ int GameFunctions::luaGameReload(lua_State* L) {
 	return 1;
 }
 
+/***
+ * Reads the active guild wars and updates the enemies and emblems of the online players.
+ * Call it after a change of the status of a war.
+ * @function Game.refreshGuildWars
+ * @return boolean false when the database query fails; the players then keep their wars
+ */
+int GameFunctions::luaGameRefreshGuildWars(lua_State* L) {
+	// Game.refreshGuildWars()
+	Lua::pushBoolean(L, g_game().refreshGuildWars());
+	return 1;
+}
+
 int GameFunctions::luaGameHasEffect(lua_State* L) {
 	// Game.hasEffect(effectId)
 	const uint16_t effectId = Lua::getNumber<uint16_t>(L, 1);
@@ -1146,7 +1158,7 @@ int GameFunctions::luaGameGetBoostedBoss(lua_State* L) {
 
 int GameFunctions::luaGameGetTalkActions(lua_State* L) {
 	// Game.getTalkActions()
-	const auto talkactionsMap = g_talkActions().getTalkActionsMap();
+	const auto &talkactionsMap = g_talkActions().getTalkActionsMap();
 	lua_createtable(L, static_cast<int>(talkactionsMap.size()), 0);
 
 	for (const auto &[talkName, talkactionSharedPtr] : talkactionsMap) {

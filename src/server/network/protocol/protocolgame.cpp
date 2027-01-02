@@ -65,6 +65,7 @@
 #include "server/network/protocol/graphical_effects.hpp"
 #include "server/network/protocol/highscores_payload.hpp"
 #include "server/network/protocol/imbuing_dialog_payload.hpp"
+#include "server/network/protocol/impact_tracker_payload.hpp"
 #include "server/network/protocol/login_world_profile_payload.hpp"
 #include "server/network/protocol/market_payload.hpp"
 #include "server/network/protocol/message_dialog_payload.hpp"
@@ -649,6 +650,12 @@ namespace {
 		return profile && profile->hasFeature(feature);
 	}
 
+	// Clients without the Expert PvP controls stay on Dove. The current client shows Dove after every start and does not
+	// send its mode when it takes over a character that is still in the game, so a kept mode would be invisible.
+	[[nodiscard]] bool startsOnDove(const ProtocolProfile* profile) {
+		return !hasProtocolFeature(profile, ProtocolFeature::ExpertPvpModeByte) || hasProtocolFeature(profile, ProtocolFeature::TacticsWithoutFightMode);
+	}
+
 	[[nodiscard]] std::string_view getProtocolSupportLabel(const ProtocolProfile* profile) {
 		if (isCipsoft860Profile(profile)) {
 			return "8.60";
@@ -1214,7 +1221,7 @@ void ProtocolGame::login(const std::string &name, uint32_t accountId, OperatingS
 			disconnectClient("Your character could not be loaded, please contact an adminstrator.");
 			return;
 		}
-		if (ExpertPvp::isEnabled() && !hasProtocolFeature(protocolProfile, ProtocolFeature::ExpertPvpModeByte)) {
+		if (ExpertPvp::isEnabled() && startsOnDove(protocolProfile)) {
 			player->setPvpMode(PVP_MODE_DOVE);
 		}
 
@@ -1265,14 +1272,13 @@ void ProtocolGame::login(const std::string &name, uint32_t accountId, OperatingS
 
 		if (foundPlayer->client) {
 			foundPlayer->client->sendSessionEndInformation(SESSION_END_TAKEOVER);
-			foundPlayer->isConnecting = true;
 
 			eventConnect = scheduleProtocolTask(
 				1000,
 				[self = getThis(), playerName = foundPlayer->getName(), operatingSystem, accountId] { self->connect(playerName, operatingSystem, accountId); }, "ProtocolGame::connect"
 			);
+			foundPlayer->m_pendingConnectTask = eventConnect;
 			if (eventConnect == 0) {
-				foundPlayer->isConnecting = false;
 				return;
 			}
 		} else {
@@ -1284,7 +1290,7 @@ void ProtocolGame::login(const std::string &name, uint32_t accountId, OperatingS
 }
 
 void ProtocolGame::connect(const std::string &playerName, OperatingSystem_t operatingSystem, uint32_t accountId) {
-	eventConnect = 0;
+	const uint32_t connectTask = std::exchange(eventConnect, 0);
 
 	std::shared_ptr<Player> foundPlayer = g_game().getPlayerByName(playerName);
 	if (!foundPlayer || foundPlayer->getAccountId() != accountId) {
@@ -1293,21 +1299,29 @@ void ProtocolGame::connect(const std::string &playerName, OperatingSystem_t oper
 	}
 
 	if (isConnectionExpired()) {
+		// Without this the player could never log out. A newer client that is still waiting keeps its own task.
+		if (foundPlayer->m_pendingConnectTask == connectTask) {
+			foundPlayer->m_pendingConnectTask = 0;
+		}
 		// ProtocolGame::release() has been called at this point and the Connection object
 		// no longer exists, so we return to prevent leakage of the Player.
 		return;
 	}
 
 	player = foundPlayer;
-	if (ExpertPvp::isEnabled() && !hasProtocolFeature(protocolProfile, ProtocolFeature::ExpertPvpModeByte)) {
+	if (ExpertPvp::isEnabled() && startsOnDove(protocolProfile)) {
+		const auto previousMode = player->getPvpMode();
 		player->setPvpMode(PVP_MODE_DOVE);
+		if (previousMode != PVP_MODE_DOVE) {
+			g_game().updateCreatureWalkthrough(player);
+		}
 	}
 
 	g_chat().removeUserFromAllChannels(player);
 	player->clearModalWindows();
 	player->setOperatingSystem(operatingSystem);
 	player->setTacticsWithoutFightMode(hasProtocolFeature(protocolProfile, ProtocolFeature::TacticsWithoutFightMode));
-	player->isConnecting = false;
+	player->m_pendingConnectTask = 0;
 
 	player->client = getThis();
 	const bool suppressPreLoginPacketsBeforeConnectBootstrap = isCipsoft860Profile(protocolProfile);
@@ -1327,6 +1341,8 @@ void ProtocolGame::connect(const std::string &playerName, OperatingSystem_t oper
 		player->setLoginProtection(g_configManager().getNumber(LOGIN_PROTECTION_TIME));
 	}
 	player->resetIdleTime();
+	// The new client did not have time to answer a ping yet.
+	player->receivePing();
 	acceptPackets = true;
 }
 
@@ -2532,6 +2548,12 @@ void ProtocolGame::checkCreatureAsKnown(uint32_t id, bool &known, uint32_t &remo
 	if (auto [creatureKnown, creatureInserted] = knownCreatureSet.insert(id);
 	    !creatureInserted) {
 		known = true;
+		removedKnown = 0;
+		if (!m_outdatedEmblems.empty() && m_outdatedEmblems.erase(id) != 0) {
+			// A creature that replaces itself keeps its object in the client, and the attack or follow on it.
+			known = false;
+			removedKnown = id;
+		}
 		return;
 	}
 	known = false;
@@ -2983,12 +3005,12 @@ void ProtocolGame::parseFightModes(NetworkMessage &msg) {
 
 		const bool chaseMode = msg.getByte() != 0;
 		const bool secureMode = msg.getByte() != 0;
-		const auto rawPvpMode = msg.getByte();
-		if (rawPvpMode > PVP_MODE_RED_FIST) {
+		const auto pvpMode = ExpertPvp::modeFromClientByte(msg.getByte());
+		if (!pvpMode.accepted) {
 			return;
 		}
 
-		g_game().playerSetFightModes(player->getID(), FIGHTMODE_ATTACK, chaseMode, secureMode);
+		g_game().playerSetFightModes(player->getID(), FIGHTMODE_ATTACK, chaseMode, secureMode, pvpMode.mode);
 		return;
 	}
 	if (!msg.canRead(3)) {
@@ -5752,25 +5774,16 @@ void ProtocolGame::sendCreatureShield(const std::shared_ptr<Creature> &creature)
 }
 
 void ProtocolGame::sendCreatureEmblem(const std::shared_ptr<Creature> &creature) {
-	if (!creature || !canSee(creature) || oldProtocol) {
+	// The emblem is only part of a complete creature, which an unknown one always gets when it appears.
+	if (!creature || !knownCreatureSet.contains(creature->getID())) {
 		return;
 	}
 
-	auto tile = creature->getTile();
-	if (!tile) {
-		return;
+	// Out of the view it stays outdated until it appears again. The own creature is never replaced with itself.
+	if (creature != player) {
+		m_outdatedEmblems.insert(creature->getID());
 	}
-
-	// Remove creature from client and re-add to update
-	Position pos = creature->getPosition();
-	int32_t stackpos = tile->getClientIndexOfCreature(player, creature);
-	sendRemoveTileThing(pos, stackpos);
-	NetworkMessage msg;
-	msg.addByte(0x6A);
-	msg.addPosition(pos);
-	msg.addByte(static_cast<uint8_t>(stackpos));
-	AddCreature(msg, creature, false, creature->getID());
-	writeToOutputBuffer(msg);
+	reloadCreature(creature);
 }
 
 void ProtocolGame::sendCreatureSkull(const std::shared_ptr<Creature> &creature) {
@@ -6873,7 +6886,7 @@ void ProtocolGame::sendCyclopediaCharacterDefenceStats() {
 												  .total = player->getMitigation() / 100.,
 												  .equipment = 0.0,
 												  .defence = player->getDefenseEquipment() / 10000.,
-												  .skill = player->getSkillLevel(SKILL_SHIELD) * player->getVocation()->mitigationFactor / 10000.,
+												  .skill = player->getSkillLevel(SKILL_SHIELD) * player->getVocation()->getFactors().mitigation / 10000.,
 												  .skillWheel = wheelMultiplier / 100.,
 											  });
 
@@ -11581,25 +11594,47 @@ void ProtocolGame::sendUpdateSupplyTracker(const std::shared_ptr<Item> &item) {
 	writeToOutputBuffer(msg);
 }
 
-void ProtocolGame::sendUpdateImpactTracker(CombatType_t type, int32_t amount) {
+void ProtocolGame::sendUpdateImpactTracker(CombatType_t primaryType, int32_t primaryAmount, CombatType_t secondaryType, int32_t secondaryAmount) {
 	if (!player || oldProtocol) {
 		return;
 	}
 
-	auto clientElement = getCipbiaElement(type);
+	// The official client shows the physical and the elemental part as one hit, so they go together.
+	const auto isDamage = [](CombatType_t type) {
+		return type != COMBAT_HEALING && getCipbiaElement(type) != CIPBIA_ELEMENTAL_UNDEFINED;
+	};
+	const bool primaryIsPhysical = primaryType == COMBAT_PHYSICALDAMAGE;
+	const bool isOneHit = isDamage(primaryType) && isDamage(secondaryType) && primaryIsPhysical != (secondaryType == COMBAT_PHYSICALDAMAGE);
+	if (isOneHit && !ImpactTrackerPayload::readsSingleAmount(isOTC, isOTCR, otclientV8)) {
+		NetworkMessage msg;
+		if (primaryIsPhysical) {
+			ImpactTrackerPayload::writeDamageDealt(msg, primaryAmount, secondaryAmount, getCipbiaElement(secondaryType));
+		} else {
+			ImpactTrackerPayload::writeDamageDealt(msg, secondaryAmount, primaryAmount, getCipbiaElement(primaryType));
+		}
+		writeToOutputBuffer(msg);
+		return;
+	}
+
+	sendImpactTrackerPart(primaryType, primaryAmount);
+	sendImpactTrackerPart(secondaryType, secondaryAmount);
+}
+
+void ProtocolGame::sendImpactTrackerPart(CombatType_t type, int32_t amount) {
+	const auto clientElement = getCipbiaElement(type);
 	if (clientElement == CIPBIA_ELEMENTAL_UNDEFINED) {
 		return;
 	}
 
 	NetworkMessage msg;
-	msg.addByte(0xCC);
 	if (type == COMBAT_HEALING) {
-		msg.addByte(ANALYZER_HEAL);
-		msg.add<uint32_t>(amount);
+		ImpactTrackerPayload::writeHeal(msg, amount);
+	} else if (ImpactTrackerPayload::readsSingleAmount(isOTC, isOTCR, otclientV8)) {
+		ImpactTrackerPayload::writeSingleDamageDealt(msg, amount, clientElement);
+	} else if (type == COMBAT_PHYSICALDAMAGE) {
+		ImpactTrackerPayload::writeDamageDealt(msg, amount, 0, clientElement);
 	} else {
-		msg.addByte(ANALYZER_DAMAGE_DEALT);
-		msg.add<uint32_t>(amount);
-		msg.addByte(clientElement);
+		ImpactTrackerPayload::writeDamageDealt(msg, 0, amount, clientElement);
 	}
 	writeToOutputBuffer(msg);
 }
@@ -12013,7 +12048,9 @@ void ProtocolGame::reloadCreature(const std::shared_ptr<Creature> &creature) {
 		msg.addByte(0x6B);
 		msg.addPosition(creature->getPosition());
 		msg.addByte(static_cast<uint8_t>(stackpos));
-		AddCreature(msg, creature, false, 0);
+		// With another id, or none, the client makes a new object and loses the attack or follow on the old one.
+		const uint32_t replacedId = m_outdatedEmblems.erase(creature->getID()) != 0 ? creature->getID() : 0;
+		AddCreature(msg, creature, false, replacedId);
 	} else {
 		sendAddCreature(creature, creature->getPosition(), stackpos, false);
 	}

@@ -837,6 +837,13 @@ C++ Lua binding handlers and registration lines can override inferred signatures
 
 ### EventCallback
 
+#### `EventCallback:priority(value: number)`
+
+- Overloads:
+  - `fun(self: EventCallback): number`
+- Returns: `boolean`
+- Source: `src/lua/functions/events/event_callback_functions.cpp`
+
 #### `EventCallback.register(...: any)`
 
 - Returns: `boolean`
@@ -1161,6 +1168,11 @@ C++ Lua binding handlers and registration lines can override inferred signatures
 #### `Game.processCyclopediaAndBazaarServerSave()`
 
 - Returns: `boolean`
+- Source: `src/lua/functions/core/game/game_functions.cpp`
+
+#### `Game.refreshGuildWars()`
+
+- Returns: `boolean false when the database query fails; the players then keep their wars`
 - Source: `src/lua/functions/core/game/game_functions.cpp`
 
 #### `Game.registerAchievement(id: number, name: string, description: string, secret: boolean, grade: number, points: number)`
@@ -4028,7 +4040,7 @@ C++ Lua binding handlers and registration lines can override inferred signatures
 - Returns: `number`
 - Source: `src/lua/functions/creatures/player/player_functions.cpp`
 
-#### `Player:canCast(spell: any)`
+#### `Player:canCast(spell: Spell)`
 
 - Returns: `boolean|nil`
 - Source: `src/lua/functions/creatures/player/player_functions.cpp`

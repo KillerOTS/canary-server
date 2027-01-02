@@ -30,6 +30,8 @@
     <ClInclude Include="..\src\creatures\appearance\outfit\outfit.hpp" />
     <ClInclude Include="..\src\creatures\appearance\attached_effects\attached_effects.hpp" />
     <ClInclude Include="..\src\creatures\combat\combat.hpp" />
+    <ClInclude Include="..\src\creatures\combat\spell_cast.hpp" />
+    <ClInclude Include="..\src\creatures\combat\spell_formulas.hpp" />
     <ClInclude Include="..\src\creatures\combat\spells.hpp" />
     <ClInclude Include="..\src\creatures\conditions\condition.hpp" />
     <ClInclude Include="..\src\creatures\conditions\condition_archive.hpp" />
@@ -80,7 +82,10 @@
     <ClInclude Include="..\src\creatures\players\management\waitlist.hpp" />
     <ClInclude Include="..\src\creatures\players\storages\storages.hpp" />
     <ClInclude Include="..\src\creatures\players\player.hpp" />
+    <ClInclude Include="..\src\creatures\players\vocations\level_costs.hpp" />
     <ClInclude Include="..\src\creatures\players\vocations\vocation.hpp" />
+    <ClInclude Include="..\src\creatures\players\vocations\vocation_data.hpp" />
+    <ClInclude Include="..\src\creatures\players\vocations\vocation_reader.hpp" />
     <ClInclude Include="..\src\creatures\players\components\wheel\wheel_gems.hpp" />
     <ClInclude Include="..\src\creatures\players\components\player_achievement.hpp" />
     <ClInclude Include="..\src\creatures\players\components\player_attached_effects.hpp" />
@@ -98,6 +103,7 @@
     <ClInclude Include="..\src\creatures\players\components\weapon_proficiency.hpp" />
     <ClInclude Include="..\src\creatures\players\components\weapon_proficiency_augments.hpp" />
     <ClInclude Include="..\src\creatures\players\components\weapon_proficiency_homing.hpp" />
+    <ClInclude Include="..\src\creatures\players\components\worn_item_bonus.hpp" />
     <ClInclude Include="..\src\creatures\players\wheel\wheel_definitions.hpp" />
     <ClInclude Include="..\src\database\database.hpp" />
     <ClInclude Include="..\src\database\databasemanager.hpp" />
@@ -166,6 +172,8 @@
     <ClInclude Include="..\src\items\thing.hpp" />
     <ClInclude Include="..\src\items\tile.hpp" />
     <ClInclude Include="..\src\items\trashholder.hpp" />
+    <ClInclude Include="..\src\items\weapons\weapon_attack.hpp" />
+    <ClInclude Include="..\src\items\weapons\weapon_formulas.hpp" />
     <ClInclude Include="..\src\items\weapons\weapons.hpp" />
     <ClInclude Include="..\src\kv\value_wrapper_proto.hpp" />
     <ClInclude Include="..\src\kv\value_wrapper.hpp" />
@@ -183,13 +191,12 @@
     <ClInclude Include="..\src\lib\messaging\command.hpp" />
     <ClInclude Include="..\src\lib\messaging\event.hpp" />
     <ClInclude Include="..\src\lib\messaging\message.hpp" />
-    <ClInclude Include="..\src\lua\callbacks\creaturecallback.hpp" />
     <ClInclude Include="..\src\lua\callbacks\event_callback.hpp" />
     <ClInclude Include="..\src\lua\callbacks\event_signatures.hpp" />
     <ClInclude Include="..\src\lua\callbacks\events_callbacks.hpp" />
     <ClInclude Include="..\src\lua\creature\actions.hpp" />
+    <ClInclude Include="..\src\lua\creature\creature_event_subscriptions.hpp" />
     <ClInclude Include="..\src\lua\creature\creatureevent.hpp" />
-    <ClInclude Include="..\src\lua\creature\events.hpp" />
     <ClInclude Include="..\src\lua\creature\movement.hpp" />
     <ClInclude Include="..\src\lua\creature\talkaction.hpp" />
     <ClInclude Include="..\src\lua\docgen\lua_api_doc_generator.hpp" />
@@ -254,6 +261,7 @@
     <ClInclude Include="..\src\lua\functions\map\tile_functions.hpp" />
     <ClInclude Include="..\src\lua\functions\map\town_functions.hpp" />
     <ClInclude Include="..\src\lua\global\baseevents.hpp" />
+    <ClInclude Include="..\src\lua\global\global_event_scheduler.hpp" />
     <ClInclude Include="..\src\lua\global\globalevent.hpp" />
     <ClInclude Include="..\src\lua\lua_definitions.hpp" />
     <ClInclude Include="..\src\lua\modules\modules.hpp" />
@@ -262,6 +270,7 @@
     <ClInclude Include="..\src\lua\scripts\lua_environment.hpp" />
     <ClInclude Include="..\src\lua\scripts\scripts.hpp" />
     <ClInclude Include="..\src\lua\scripts\script_environment.hpp" />
+    <ClInclude Include="..\src\lua\scripts\script_function.hpp" />
     <ClInclude Include="..\src\map\house\house.hpp" />
     <ClInclude Include="..\src\map\house\housetile.hpp" />
     <ClInclude Include="..\src\map\map.hpp" />
@@ -269,6 +278,8 @@
     <ClInclude Include="..\src\map\mapcache.hpp" />
     <ClInclude Include="..\src\map\map_const.hpp" />
     <ClInclude Include="..\src\map\map_definitions.hpp" />
+    <ClInclude Include="..\src\map\world_map_build.hpp" />
+    <ClInclude Include="..\src\map\world_map_text.hpp" />
     <ClInclude Include="..\src\map\navigation_snapshot.hpp" />
     <ClInclude Include="..\src\map\spectators.hpp" />
     <ClInclude Include="..\src\map\town.hpp" />
@@ -294,6 +305,7 @@
     <ClInclude Include="..\src\server\network\protocol\graphical_effects.hpp" />
     <ClInclude Include="..\src\server\network\protocol\highscores_payload.hpp" />
     <ClInclude Include="..\src\server\network\protocol\imbuing_dialog_payload.hpp" />
+    <ClInclude Include="..\src\server\network\protocol\impact_tracker_payload.hpp" />
     <ClInclude Include="..\src\server\network\protocol\login_world_profile_payload.hpp" />
     <ClInclude Include="..\src\server\network\protocol\message_dialog_payload.hpp" />
     <ClInclude Include="..\src\server\network\protocol\object_info_payload.hpp" />
@@ -338,6 +350,8 @@
     <ClCompile Include="..\src\creatures\appearance\outfit\outfit.cpp" />
     <ClCompile Include="..\src\creatures\appearance\attached_effects\attached_effects.cpp" />
     <ClCompile Include="..\src\creatures\combat\combat.cpp" />
+    <ClCompile Include="..\src\creatures\combat\spell_cast.cpp" />
+    <ClCompile Include="..\src\creatures\combat\spell_formulas.cpp" />
     <ClCompile Include="..\src\creatures\combat\spells.cpp" />
     <ClCompile Include="..\src\creatures\conditions\condition.cpp" />
     <ClCompile Include="..\src\creatures\conditions\condition_protection.cpp" />
@@ -380,7 +394,9 @@
     <ClCompile Include="..\src\creatures\players\management\waitlist.cpp" />
     <ClCompile Include="..\src\creatures\players\storages\storages.cpp" />
     <ClCompile Include="..\src\creatures\players\player.cpp" />
+    <ClCompile Include="..\src\creatures\players\vocations\level_costs.cpp" />
     <ClCompile Include="..\src\creatures\players\vocations\vocation.cpp" />
+    <ClCompile Include="..\src\creatures\players\vocations\vocation_reader.cpp" />
     <ClCompile Include="..\src\creatures\players\components\wheel\wheel_gems.cpp" />
     <ClCompile Include="..\src\creatures\players\components\player_achievement.cpp" />
     <ClCompile Include="..\src\creatures\players\components\player_attached_effects.cpp" />
@@ -395,6 +411,7 @@
     <ClCompile Include="..\src\creatures\players\components\pvp\player_pvp.cpp" />
     <ClCompile Include="..\src\creatures\players\components\wheel\player_wheel.cpp" />
     <ClCompile Include="..\src\creatures\players\components\weapon_proficiency.cpp" />
+    <ClCompile Include="..\src\creatures\players\components\worn_item_bonus.cpp" />
     <ClCompile Include="..\src\database\database.cpp" />
     <ClCompile Include="..\src\database\databasemanager.cpp" />
     <ClCompile Include="..\src\database\databasetasks.cpp" />
@@ -449,6 +466,8 @@
     <ClCompile Include="..\src\items\thing.cpp" />
     <ClCompile Include="..\src\items\tile.cpp" />
     <ClCompile Include="..\src\items\trashholder.cpp" />
+    <ClCompile Include="..\src\items\weapons\weapon_attack.cpp" />
+    <ClCompile Include="..\src\items\weapons\weapon_formulas.cpp" />
     <ClCompile Include="..\src\items\weapons\weapons.cpp" />
     <ClCompile Include="..\src\kv\value_wrapper.cpp" />
     <ClCompile Include="..\src\kv\value_wrapper_proto.cpp" />
@@ -459,12 +478,11 @@
     <ClCompile Include="..\src\lib\logging\log_with_spd_log.cpp" />
     <ClCompile Include="..\src\lib\metrics\metrics.cpp" />
     <ClCompile Include="..\src\lib\thread\thread_pool.cpp" />
-    <ClCompile Include="..\src\lua\callbacks\creaturecallback.cpp" />
     <ClCompile Include="..\src\lua\callbacks\event_callback.cpp" />
     <ClCompile Include="..\src\lua\callbacks\events_callbacks.cpp" />
     <ClCompile Include="..\src\lua\creature\actions.cpp" />
+    <ClCompile Include="..\src\lua\creature\creature_event_subscriptions.cpp" />
     <ClCompile Include="..\src\lua\creature\creatureevent.cpp" />
-    <ClCompile Include="..\src\lua\creature\events.cpp" />
     <ClCompile Include="..\src\lua\creature\movement.cpp" />
     <ClCompile Include="..\src\lua\creature\talkaction.cpp" />
     <ClCompile Include="..\src\lua\docgen\lua_api_doc_generator.cpp" />
@@ -523,12 +541,14 @@
     <ClCompile Include="..\src\lua\functions\map\tile_functions.cpp" />
     <ClCompile Include="..\src\lua\functions\map\town_functions.cpp" />
     <ClCompile Include="..\src\lua\global\baseevents.cpp" />
+    <ClCompile Include="..\src\lua\global\global_event_scheduler.cpp" />
     <ClCompile Include="..\src\lua\global\globalevent.cpp" />
     <ClCompile Include="..\src\lua\modules\modules.cpp" />
     <ClCompile Include="..\src\lua\scripts\luascript.cpp" />
     <ClCompile Include="..\src\lua\scripts\lua_environment.cpp" />
     <ClCompile Include="..\src\lua\scripts\scripts.cpp" />
     <ClCompile Include="..\src\lua\scripts\script_environment.cpp" />
+    <ClCompile Include="..\src\lua\scripts\script_function.cpp" />
     <ClCompile Include="..\src\map\house\house.cpp" />
     <ClCompile Include="..\src\map\house\housetile.cpp" />
     <ClCompile Include="..\src\map\spectators.cpp" />
@@ -538,6 +558,8 @@
     <ClCompile Include="..\src\map\navigation_snapshot.cpp" />
     <ClCompile Include="..\src\map\map_download.cpp" />
     <ClCompile Include="..\src\map\mapcache.cpp" />
+    <ClCompile Include="..\src\map\world_map_build.cpp" />
+    <ClCompile Include="..\src\map\world_map_text.cpp" />
     <ClCompile Include="..\src\extensions\extensions.cpp" />
     <ClCompile Include="..\src\main.cpp" />
     <ClCompile Include="..\src\canary_server.cpp" />
